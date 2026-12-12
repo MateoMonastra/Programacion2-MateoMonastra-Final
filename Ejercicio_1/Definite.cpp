@@ -26,8 +26,7 @@ void Definite::StartGame()
 {
 	LoadDefinitions();
 
-	consoleData->ClearConsole();
-	consoleData->PrintCenteredText(loading);
+	ShowLoadingAnimation();
 
 	for (auto& future : loadFutures)
 	{
@@ -53,6 +52,9 @@ void Definite::LoadDefinitions()
 	words.clear();
 	words.resize(rounds);
 
+	loadedCount = 0;
+	finishedCount = 0;
+
 	for (int i = 0; i < rounds; i++)
 	{
 		WordData* wordData = &words[i];
@@ -60,6 +62,7 @@ void Definite::LoadDefinitions()
 		loadFutures.push_back(async(launch::async, [this, wordData]
 			{
 				FetchWordAndDefinition(*wordData);
+				finishedCount++;
 			}));
 	}
 }
@@ -87,6 +90,7 @@ void Definite::FetchWordAndDefinition(WordData& wordData)
 			wordData.word = word;
 			wordData.definition = definition;
 			wordData.loaded = true;
+			loadedCount++;
 			return;
 		}
 		catch (const exception&)
@@ -172,6 +176,28 @@ string Definite::GetDefinition(const string& word)
 	}
 
 	return "";
+}
+
+void Definite::ShowLoadingAnimation()
+{
+	const char animation[] = "|/-\\";
+	int frame = 0;
+
+	consoleData->ClearConsole();
+
+	Vector2<int> center = consoleData->GetConsoleCenterV2();
+	Vector2<int> textPos(center.x - 12, center.y);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+
+	while (finishedCount < rounds)
+	{
+		string text = loading + animation[frame++ % 4] + "  " + to_string(loadedCount.load()) + "/" + to_string(rounds);
+
+		consoleData->PrintText(text, textPos);
+
+		this_thread::sleep_for(chrono::milliseconds(120));
+	}
 }
 
 void Definite::GameLoop()

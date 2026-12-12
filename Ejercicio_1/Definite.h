@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 #include <future>
+#include <atomic>
 #include <string>
 #include <cpprest/http_client.h>
 #include <cpprest/json.h>
@@ -32,6 +33,9 @@ private:
 	int rounds;
 	int score = 0;
 
+	atomic<int> loadedCount{ 0 };
+	atomic<int> finishedCount{ 0 };
+
 	static const int maxAttemptsPerWord = 10;
 
 	void LoadDefinitions();
@@ -39,6 +43,7 @@ private:
 	string GetRandomWord();
 	string GetDefinition(const string& word);
 
+	void ShowLoadingAnimation();
 	void GameLoop();
 	void ShowDefinition(const WordData& wordData, int number, int total);
 	void CheckCorrectAnswer(const string& word);
