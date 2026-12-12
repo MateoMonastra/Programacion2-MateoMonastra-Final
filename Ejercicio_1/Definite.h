@@ -62,4 +62,5 @@ public:
 	void StartGame();
 
 	static string Normalize(const string& text);
+	static string MaskWord(const string& definition, const string& word);
 };

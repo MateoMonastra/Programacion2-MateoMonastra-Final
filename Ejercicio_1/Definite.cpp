@@ -142,7 +142,7 @@ void Definite::FetchWordAndDefinition(WordData& wordData)
 			}
 
 			wordData.word = word;
-			wordData.definition = definition;
+			wordData.definition = MaskWord(definition, word);
 			wordData.loaded = true;
 			loadedCount++;
 			return;
@@ -427,6 +427,34 @@ string Definite::Normalize(const string& text)
 		}
 
 		result += p;
+	}
+
+	return result;
+}
+
+string Definite::MaskWord(const string& definition, const string& word)
+{
+	if (word.size() < 3)
+	{
+		return definition;
+	}
+
+	auto toLower = [](string s)
+		{
+			transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(tolower(c)); });
+			return s;
+		};
+
+	string lowerDefinition = toLower(definition);
+	string lowerWord = toLower(word);
+	string result = definition;
+
+	size_t position = lowerDefinition.find(lowerWord);
+
+	while (position != string::npos)
+	{
+		result.replace(position, word.size(), string(word.size(), '_'));
+		position = lowerDefinition.find(lowerWord, position + word.size());
 	}
 
 	return result;
