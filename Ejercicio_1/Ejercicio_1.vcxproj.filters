@@ -83,6 +83,7 @@
     <None Include="Vector2.tpp">
       <Filter>Source Files\Utilities</Filter>
     </None>
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConsoleHandler.cpp">
