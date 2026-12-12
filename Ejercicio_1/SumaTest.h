@@ -43,6 +43,9 @@ private:
 	bool IsNumber(string textInput, T& value);
 	int InMilliseconds(float seconds);
 
+	static T RoundTwoDecimals(T number);
+	static bool AreEqual(T a, T b);
+
 public:
 
 	SumaTest(ConsoleHandler* consoleData);

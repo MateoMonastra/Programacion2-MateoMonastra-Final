@@ -5,6 +5,7 @@
 
 #include <conio.h>
 #include <sstream>
+#include <iomanip>
 #include <cmath>
 #include <algorithm>
 #include <limits>
@@ -37,9 +38,20 @@ void SumaTest<T>::Init()
 template<is_numeric T>
 T SumaTest<T>::RandomMagnitude()
 {
-	uniform_int_distribution<long long> distribution(config.minVal, config.maxVal);
+	if constexpr (floating_point<T>)
+	{
+		long long minCents = llround(config.minVal * 100);
+		long long maxCents = llround(config.maxVal * 100);
+		uniform_int_distribution<long long> distribution(minCents, maxCents);
 
-	return static_cast<T>(distribution(generator));
+		return static_cast<T>(distribution(generator)) / static_cast<T>(100);
+	}
+	else
+	{
+		uniform_int_distribution<long long> distribution(config.minVal, config.maxVal);
+
+		return static_cast<T>(distribution(generator));
+	}
 }
 
 template<is_numeric T>
@@ -54,7 +66,7 @@ void SumaTest<T>::InstanceNewValue()
 		temp = -temp;
 	}
 
-	result += temp;
+	result = RoundTwoDecimals(result + temp);
 
 	consoleData->ClearConsole();
 
@@ -104,7 +116,7 @@ void SumaTest<T>::GetUserResult()
 
 	consoleData->ClearConsole();
 
-	if (userResult == result)
+	if (AreEqual(userResult, result))
 	{
 		totalWins++;
 
@@ -139,9 +151,40 @@ string SumaTest<T>::FormatValue(T value, bool showSign)
 		stream << showpos;
 	}
 
+	if constexpr (floating_point<T>)
+	{
+		stream << fixed << setprecision(2);
+	}
+
 	stream << value;
 
 	return stream.str();
+}
+
+template<is_numeric T>
+T SumaTest<T>::RoundTwoDecimals(T number)
+{
+	if constexpr (floating_point<T>)
+	{
+		return static_cast<T>(round(number * 100.0) / 100.0);
+	}
+	else
+	{
+		return number;
+	}
+}
+
+template<is_numeric T>
+bool SumaTest<T>::AreEqual(T a, T b)
+{
+	if constexpr (floating_point<T>)
+	{
+		return fabs(static_cast<double>(a) - static_cast<double>(b)) < 0.005;
+	}
+	else
+	{
+		return a == b;
+	}
 }
 
 template<is_numeric T>
@@ -159,6 +202,7 @@ T SumaTest<T>::CheckValidInput(T min, string text, Vector2<int> position)
 
 		if (IsNumber(textInput, temp) && temp >= min)
 		{
+			temp = RoundTwoDecimals(temp);
 			validValue = true;
 		}
 

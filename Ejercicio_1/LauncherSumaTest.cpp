@@ -67,7 +67,35 @@ void LauncherSumaTest::SetSumaTestDifficulty()
 {
 	consoleData->ClearConsole();
 
-	RunSumaTest<int>();
+	consoleData->PrintText(welcome, welcomePos);
+
+	consoleData->PrintText(type, typePos);
+	consoleData->PrintText(integer, integerPos);
+	consoleData->PrintText(decimal, decimalPos);
+
+	char input{};
+
+	do
+	{
+		input = _getch();
+
+	} while (input != '1' && input != '2' && input != 27);
+
+	if (input == 27)
+	{
+		return;
+	}
+
+	isDecimal = (input == '2');
+
+	if (isDecimal)
+	{
+		RunSumaTest<float>();
+	}
+	else
+	{
+		RunSumaTest<int>();
+	}
 }
 
 LauncherSumaTest::LauncherSumaTest(ConsoleHandler* consoleData)
