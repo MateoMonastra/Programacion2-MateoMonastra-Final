@@ -1,17 +1,27 @@
 #include "SaveManager.h"
 
 #include <fstream>
+#include <filesystem>
 
-const string SaveManager::questionsFileName = "questions.dat";
+namespace fs = std::filesystem;
 
-void SaveManager::SaveQuestionsPack(const vector<Question>& questionsPack)
+const string SaveManager::questionsFileName = "preguntas.dat";
+
+bool SaveManager::SaveQuestionsPack(const vector<Question>& questionsPack, const string& filePath)
 {
-	ofstream outputStream(questionsFileName, ios::out | ios::binary | ios::trunc);
+	fs::path path(filePath);
+
+	if (path.has_parent_path())
+	{
+		fs::create_directories(path.parent_path());
+	}
+
+	ofstream outputStream(filePath, ios::out | ios::binary | ios::trunc);
 
 	if (!outputStream.is_open())
 	{
-		cerr << "No se pudo crear el archivo " << questionsFileName << endl;
-		return;
+		cerr << "No se pudo crear el archivo " << filePath << endl;
+		return false;
 	}
 
 	auto writeString = [&](const string& str)
@@ -35,18 +45,19 @@ void SaveManager::SaveQuestionsPack(const vector<Question>& questionsPack)
 	}
 
 	outputStream.close();
+	return true;
 }
 
-vector<Question> SaveManager::LoadQuestionsPack()
+bool SaveManager::LoadQuestionsPack(vector<Question>& questionsPack, const string& filePath)
 {
-	vector<Question> questionsPack;
-
-	ifstream inputStream(questionsFileName, ios::in | ios::binary);
+	ifstream inputStream(filePath, ios::in | ios::binary);
 
 	if (!inputStream.is_open())
 	{
-		return questionsPack;
+		return false;
 	}
+
+	vector<Question> loaded;
 
 	auto readString = [&](string& str)
 		{
@@ -74,10 +85,16 @@ vector<Question> SaveManager::LoadQuestionsPack()
 		readString(question.option3);
 		readString(question.option4);
 
-		questionsPack.push_back(question);
+		loaded.push_back(question);
 	}
 
 	inputStream.close();
 
-	return questionsPack;
+	questionsPack = loaded;
+	return !questionsPack.empty();
+}
+
+string SaveManager::GetThemeFilePath(const string& themeFolder)
+{
+	return (fs::path("../Data") / themeFolder / questionsFileName).string();
 }

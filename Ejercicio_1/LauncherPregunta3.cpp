@@ -21,6 +21,9 @@ void LauncherPregunta3::Init()
 {
 	Vector2<int> center = consoleData->GetConsoleCenterV2();
 
+	selectThemePos.x = center.x - (static_cast<int>(selectTheme.length()) / 2);
+	selectThemePos.y = 6;
+
 	questionPos.x = 2;
 	questionPos.y = 2;
 
@@ -46,9 +49,51 @@ void LauncherPregunta3::Init()
 	nextAnswerPos.x = center.x - (static_cast<int>(nextAnswer.length()) / 2);
 	nextAnswerPos.y = center.y;
 
-	pack = SaveManager::LoadQuestionsPack();
+	SelectTheme();
+}
 
-	if (pack.empty())
+void LauncherPregunta3::ShowThemes()
+{
+	consoleData->ClearConsole();
+
+	Vector2<int> center = consoleData->GetConsoleCenterV2();
+
+	consoleData->PrintText(selectTheme, selectThemePos);
+
+	for (int i = 0; i < static_cast<int>(themes.size()); i++)
+	{
+		string option = to_string(i + 1) + "- " + themes[i].name;
+		consoleData->PrintText(option, Vector2<int>(center.x - 7, 10 + i * 3));
+	}
+
+	consoleData->PrintText(exitText, Vector2<int>(center.x - 7, 10 + static_cast<int>(themes.size()) * 3));
+}
+
+void LauncherPregunta3::SelectTheme()
+{
+	ShowThemes();
+
+	int themeIndex = -1;
+
+	do
+	{
+		char input = _getch();
+
+		if (input == 27)
+		{
+			return;
+		}
+
+		if (input >= '1' && input < '1' + static_cast<int>(themes.size()))
+		{
+			themeIndex = input - '1';
+		}
+
+	} while (themeIndex < 0);
+
+	string filePath = SaveManager::GetThemeFilePath(themes[themeIndex].folder);
+
+	if (!SaveManager::LoadQuestionsPack(pack, filePath))
 	{
 		return;
 	}

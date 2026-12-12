@@ -72,6 +72,9 @@
     <ClInclude Include="SaveManager.h">
       <Filter>Header Files\Pregunta3</Filter>
     </ClInclude>
+    <ClInclude Include="QuestionLoader.h">
+      <Filter>Header Files\Pregunta3</Filter>
+    </ClInclude>
     <ClInclude Include="LauncherPregunta3.h">
       <Filter>Header Files\Pregunta3</Filter>
     </ClInclude>
@@ -101,6 +104,9 @@
       <Filter>Source Files\MainMenu</Filter>
     </ClCompile>
     <ClCompile Include="SaveManager.cpp">
+      <Filter>Source Files\Pregunta3</Filter>
+    </ClCompile>
+    <ClCompile Include="QuestionLoader.cpp">
       <Filter>Source Files\Pregunta3</Filter>
     </ClCompile>
     <ClCompile Include="LauncherPregunta3.cpp">

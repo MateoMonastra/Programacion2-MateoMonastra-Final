@@ -138,6 +138,7 @@
     <ClInclude Include="MainMenu.h" />
     <ClInclude Include="Pregunta3.h" />
     <ClInclude Include="Question.h" />
+    <ClInclude Include="QuestionLoader.h" />
     <ClInclude Include="SaveManager.h" />
     <ClInclude Include="SumaTest.h" />
     <ClInclude Include="Vector2.h" />
@@ -150,6 +151,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainMenu.cpp" />
     <ClCompile Include="Pregunta3.cpp" />
+    <ClCompile Include="QuestionLoader.cpp" />
     <ClCompile Include="SaveManager.cpp" />
   </ItemGroup>
   <ItemGroup>

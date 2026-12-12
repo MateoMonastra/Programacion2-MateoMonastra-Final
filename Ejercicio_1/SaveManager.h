@@ -14,6 +14,8 @@ public:
 
 	static const string questionsFileName;
 
-	static void SaveQuestionsPack(const vector<Question>& questionsPack);
-	static vector<Question> LoadQuestionsPack();
+	static bool SaveQuestionsPack(const vector<Question>& questionsPack, const string& filePath);
+	static bool LoadQuestionsPack(vector<Question>& questionsPack, const string& filePath);
+
+	static string GetThemeFilePath(const string& themeFolder);
 };

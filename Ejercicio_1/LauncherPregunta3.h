@@ -20,4 +20,6 @@ public:
 	~LauncherPregunta3();
 
 	void Init();
+	void ShowThemes();
+	void SelectTheme();
 };

@@ -58,14 +58,36 @@ namespace MainMenuData
 	extern Vector2<int> exitPos;
 }
 
+struct Theme
+{
+	string name;
+	string folder;
+};
+
 namespace Pregunta3Data
 {
+	extern vector<Theme> themes;
+
+	extern string selectTheme;
+	extern string scienceText;
+	extern string phisicsText;
+	extern string gamingText;
+	extern string mechanicsText;
+	extern string mathsText;
+
 	extern string exitText;
 	extern string wellDone;
 	extern string wrongAnswer;
 	extern string nextAnswer;
 
 	extern string totalAcertedQnty;
+
+	extern Vector2<int> selectThemePos;
+	extern Vector2<int> sciencePos;
+	extern Vector2<int> phisicsPos;
+	extern Vector2<int> gamingPos;
+	extern Vector2<int> mechanicsPos;
+	extern Vector2<int> mathsPos;
 
 	extern Vector2<int> questionPos;
 	extern vector<Vector2<int>> optionsPos;
