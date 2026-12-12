@@ -1,10 +1,14 @@
-#include <iostream>
+#include "ConsoleHandler.h"
 
 using namespace std;
 
 int main()
 {
-	cout << "Programacion II - Examen Final" << endl;
+	ConsoleHandler consoleData;
+
+	consoleData.PrintCenteredText("Programacion II - Examen Final");
+
+	system("pause>nul");
 
 	return 0;
 }

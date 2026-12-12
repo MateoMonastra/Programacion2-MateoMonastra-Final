@@ -45,6 +45,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ConsoleHandler.h">
+      <Filter>Header Files\Utilities</Filter>
+    </ClInclude>
     <ClInclude Include="Vector2.h">
       <Filter>Header Files\Utilities</Filter>
     </ClInclude>
@@ -55,6 +58,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="ConsoleHandler.cpp">
+      <Filter>Source Files\Utilities</Filter>
+    </ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
