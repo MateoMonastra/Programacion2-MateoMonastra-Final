@@ -14,6 +14,13 @@ static const utility::string_t WORD_API_HOST = U("https://random-word-api.heroku
 static const utility::string_t DEFINITION_API_HOST = U("https://api.dictionaryapi.dev");
 static const utility::string_t TRANSLATION_API_HOST = U("https://api.mymemory.translated.net");
 
+static http_client_config MakeClientConfig()
+{
+	http_client_config config;
+	config.set_timeout(chrono::seconds(10));
+	return config;
+}
+
 Definite::Definite(ConsoleHandler* consoleData, int rounds)
 {
 	this->consoleData = consoleData;
@@ -23,6 +30,15 @@ Definite::Definite(ConsoleHandler* consoleData, int rounds)
 
 Definite::~Definite()
 {
+	cancelRequested = true;
+
+	for (auto& future : loadFutures)
+	{
+		if (future.valid())
+		{
+			future.wait();
+		}
+	}
 }
 
 void Definite::StartGame()
@@ -34,7 +50,7 @@ void Definite::StartGame()
 
 	LoadDefinitions();
 
-	ShowLoadingAnimation();
+	bool completed = ShowLoadingAnimation();
 
 	for (auto& future : loadFutures)
 	{
@@ -43,11 +59,31 @@ void Definite::StartGame()
 
 	loadFutures.clear();
 
+	if (!completed)
+	{
+		return;
+	}
+
 	words.erase(remove_if(words.begin(), words.end(), [](const WordData& data) { return !data.loaded; }), words.end());
 
 	if (words.empty())
 	{
+		string message = connectionError;
+
+		lock_guard<mutex> lock(errorMutex);
+
+		if (!lastError.empty())
+		{
+			message += " (" + lastError + ")";
+		}
+
+		ShowMessageAndWait(message);
 		return;
+	}
+
+	if (static_cast<int>(words.size()) < rounds)
+	{
+		ShowMessageAndWait(partialLoad);
 	}
 
 	GameLoop();
@@ -97,6 +133,7 @@ void Definite::LoadDefinitions()
 
 	loadedCount = 0;
 	finishedCount = 0;
+	cancelRequested = false;
 
 	for (int i = 0; i < rounds; i++)
 	{
@@ -112,7 +149,7 @@ void Definite::LoadDefinitions()
 
 void Definite::FetchWordAndDefinition(WordData& wordData)
 {
-	for (int attempt = 0; attempt < maxAttemptsPerWord; attempt++)
+	for (int attempt = 0; attempt < maxAttemptsPerWord && !cancelRequested; attempt++)
 	{
 		try
 		{
@@ -147,8 +184,9 @@ void Definite::FetchWordAndDefinition(WordData& wordData)
 			loadedCount++;
 			return;
 		}
-		catch (const exception&)
+		catch (const exception& e)
 		{
+			SetLastError(e.what());
 			this_thread::sleep_for(chrono::milliseconds(500));
 		}
 	}
@@ -156,13 +194,14 @@ void Definite::FetchWordAndDefinition(WordData& wordData)
 
 string Definite::GetRandomWord()
 {
-	http_client client(WORD_API_HOST);
+	http_client client(WORD_API_HOST, MakeClientConfig());
 	uri_builder builder(U("/word"));
 
 	http_response response = client.request(methods::GET, builder.to_string()).get();
 
 	if (response.status_code() != status_codes::OK)
 	{
+		SetLastError("random-word-api: HTTP " + to_string(response.status_code()));
 		return "";
 	}
 
@@ -182,7 +221,7 @@ string Definite::GetRandomWord()
 
 string Definite::GetDefinition(const string& word)
 {
-	http_client client(DEFINITION_API_HOST);
+	http_client client(DEFINITION_API_HOST, MakeClientConfig());
 	uri_builder builder(U("/api/v2/entries/en/"));
 	builder.append_path(to_string_t(word));
 
@@ -195,6 +234,7 @@ string Definite::GetDefinition(const string& word)
 
 	if (response.status_code() != status_codes::OK)
 	{
+		SetLastError("dictionaryapi: HTTP " + to_string(response.status_code()));
 		return "";
 	}
 
@@ -234,7 +274,7 @@ string Definite::GetDefinition(const string& word)
 
 string Definite::Translate(const string& text)
 {
-	http_client client(TRANSLATION_API_HOST);
+	http_client client(TRANSLATION_API_HOST, MakeClientConfig());
 	uri_builder builder(U("/get"));
 	builder.append_query(U("q"), to_string_t(text));
 	builder.append_query(U("langpair"), U("en|") + to_string_t(language.code));
@@ -243,6 +283,7 @@ string Definite::Translate(const string& text)
 
 	if (response.status_code() != status_codes::OK)
 	{
+		SetLastError("mymemory: HTTP " + to_string(response.status_code()));
 		return "";
 	}
 
@@ -257,13 +298,20 @@ string Definite::Translate(const string& text)
 
 	if (translated.find("MYMEMORY WARNING") != string::npos)
 	{
+		SetLastError("mymemory: cuota diaria agotada");
 		return "";
 	}
 
 	return translated;
 }
 
-void Definite::ShowLoadingAnimation()
+void Definite::SetLastError(const string& error)
+{
+	lock_guard<mutex> lock(errorMutex);
+	lastError = error;
+}
+
+bool Definite::ShowLoadingAnimation()
 {
 	const char animation[] = "|/-\\";
 	int frame = 0;
@@ -273,16 +321,26 @@ void Definite::ShowLoadingAnimation()
 	Vector2<int> center = consoleData->GetConsoleCenterV2();
 	Vector2<int> textPos(center.x - 12, center.y);
 
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(cancelHint, Vector2<int>(2, consoleData->consoleHeight - 3));
 	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 
 	while (finishedCount < rounds)
 	{
-		string text = loading + animation[frame++ % 4] + "  " + to_string(loadedCount.load()) + "/" + to_string(rounds);
+		if (_kbhit() && _getch() == 27)
+		{
+			cancelRequested = true;
+		}
+
+		string text = cancelRequested ? cancelling :
+			loading + animation[frame++ % 4] + "  " + to_string(loadedCount.load()) + "/" + to_string(rounds);
 
 		consoleData->PrintText(text, textPos);
 
 		this_thread::sleep_for(chrono::milliseconds(120));
 	}
+
+	return !cancelRequested;
 }
 
 void Definite::GameLoop()
@@ -356,6 +414,16 @@ void Definite::ShowResults(int total)
 	consoleData->PrintCenteredText(scoreText + to_string(score) + " / " + to_string(total), 0, 2);
 
 	Sleep(3000);
+}
+
+void Definite::ShowMessageAndWait(const string& message)
+{
+	consoleData->ClearConsole();
+
+	consoleData->PrintWrappedText(message, Vector2<int>(3, 12), consoleData->consoleWide - 6);
+	consoleData->PrintText(pressAnyKey, Vector2<int>(3, 20));
+
+	consoleData->WaitForKey();
 }
 
 static string RemoveAccent(unsigned int codePoint)

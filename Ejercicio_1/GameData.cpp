@@ -111,6 +111,8 @@ namespace DefiniteData
 	string selectLanguage = "Seleccione el idioma";
 	string exitText = "ESC - Volver";
 	string loading = "Cargando palabras ";
+	string cancelHint = "ESC - Cancelar";
+	string cancelling = "Cancelando...      ";
 	string definitionTitle = "Definicion ";
 	string answerText = "Tu respuesta:";
 	string answerHint = "(mayusculas y tildes no importan)";
@@ -118,4 +120,7 @@ namespace DefiniteData
 	string incorrect = "Incorrecto! La palabra era:";
 	string gameFinished = "Juego terminado!";
 	string scoreText = "Palabras acertadas: ";
+	string connectionError = "No se pudo cargar ninguna palabra. Revise su conexion a Internet.";
+	string partialLoad = "Algunas palabras no se pudieron cargar; se juega con las disponibles.";
+	string pressAnyKey = "Presione una tecla para volver...";
 }

@@ -4,6 +4,7 @@
 #include <vector>
 #include <future>
 #include <atomic>
+#include <mutex>
 #include <string>
 #include <cpprest/http_client.h>
 #include <cpprest/json.h>
@@ -36,6 +37,9 @@ private:
 
 	atomic<int> loadedCount{ 0 };
 	atomic<int> finishedCount{ 0 };
+	atomic<bool> cancelRequested{ false };
+	mutex errorMutex;
+	string lastError;
 
 	static const int maxAttemptsPerWord = 10;
 
@@ -44,13 +48,15 @@ private:
 	string GetRandomWord();
 	string GetDefinition(const string& word);
 	string Translate(const string& text);
+	void SetLastError(const string& error);
 
 	bool SelectLanguage();
-	void ShowLoadingAnimation();
+	bool ShowLoadingAnimation();
 	void GameLoop();
 	void ShowDefinition(const WordData& wordData, int number, int total);
 	void CheckCorrectAnswer(const string& word);
 	void ShowResults(int total);
+	void ShowMessageAndWait(const string& message);
 
 public:
 

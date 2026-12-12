@@ -116,6 +116,8 @@ namespace DefiniteData
 	extern string selectLanguage;
 	extern string exitText;
 	extern string loading;
+	extern string cancelHint;
+	extern string cancelling;
 	extern string definitionTitle;
 	extern string answerText;
 	extern string answerHint;
@@ -123,4 +125,7 @@ namespace DefiniteData
 	extern string incorrect;
 	extern string gameFinished;
 	extern string scoreText;
+	extern string connectionError;
+	extern string partialLoad;
+	extern string pressAnyKey;
 }
