@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <vector>
+#include <random>
 
 #include "ConsoleHandler.h"
 #include "Question.h"
@@ -18,9 +19,10 @@ private:
 	int correctOption;
 	int totalAcerted;
 	int questionsAsked;
+	mt19937 generator;
 
 	void ShowQuestion(const Question& question, int number);
-	void LoadOptions(const Question& question);
+	void ReorderOptions(const Question& question);
 	char GetInput();
 	void CheckCorrectAnswer(char input, const Question& question);
 	void ShowResults();

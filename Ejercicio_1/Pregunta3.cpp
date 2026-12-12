@@ -1,5 +1,6 @@
 #include "Pregunta3.h"
 
+#include <algorithm>
 #include <string>
 #include <conio.h>
 
@@ -16,6 +17,8 @@ Pregunta3::Pregunta3(ConsoleHandler* consoleData, const vector<Question>& questi
 	totalAcerted = 0;
 	questionsAsked = 0;
 	correctOption = 0;
+
+	generator.seed(random_device{}());
 }
 
 Pregunta3::~Pregunta3()
@@ -24,6 +27,8 @@ Pregunta3::~Pregunta3()
 
 void Pregunta3::PlayGame()
 {
+	shuffle(pack.begin(), pack.end(), generator);
+
 	for (int i = 0; i < static_cast<int>(pack.size()); i++)
 	{
 		ShowQuestion(pack[i], i + 1);
@@ -54,7 +59,7 @@ void Pregunta3::ShowQuestion(const Question& question, int number)
 {
 	consoleData->ClearConsole();
 
-	LoadOptions(question);
+	ReorderOptions(question);
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
 	consoleData->PrintText(to_string(number) + ". " + question.question, Vector2<int>(questionPos.x, questionPos.y + 2));
@@ -70,11 +75,13 @@ void Pregunta3::ShowQuestion(const Question& question, int number)
 	consoleData->PrintText(exitText, exitPos);
 }
 
-void Pregunta3::LoadOptions(const Question& question)
+void Pregunta3::ReorderOptions(const Question& question)
 {
 	options = { question.correctOption, question.option1, question.option2, question.option3, question.option4 };
 
-	correctOption = 0;
+	shuffle(options.begin(), options.end(), generator);
+
+	correctOption = static_cast<int>(find(options.begin(), options.end(), question.correctOption) - options.begin());
 }
 
 char Pregunta3::GetInput()
