@@ -56,11 +56,11 @@ namespace Pregunta3Data
 {
 	vector<Theme> themes =
 	{
-		{ "Ciencia", "Ciencia" },
-		{ "Fisica", "Fisica" },
-		{ "Gaming", "Gaming" },
-		{ "Mecanica", "Mecanica" },
-		{ "Matematicas", "Matematicas" },
+		{ "Dragon Ball Z", "DragonBallZ" },
+		{ "Naruto", "Naruto" },
+		{ "Overwatch", "Overwatch" },
+		{ "Game Awards 2026", "GameAwards2026" },
+		{ "Marvel", "Marvel" },
 	};
 
 	string loadError = "No se pudieron cargar las preguntas:";
@@ -68,11 +68,11 @@ namespace Pregunta3Data
 	string questionCounter = "Pregunta ";
 
 	string selectTheme = "Seleccione el tema";
-	string scienceText = "1-Ciencia";
-	string phisicsText = "2-Fisica";
-	string gamingText = "3-Gaming";
-	string mechanicsText = "4-Mecanica";
-	string mathsText = "5-Matematicas";
+	string dragonBallText = "1-Dragon Ball Z";
+	string narutoText = "2-Naruto";
+	string overwatchText = "3-Overwatch";
+	string gameAwardsText = "4-Game Awards 2026";
+	string marvelText = "5-Marvel";
 
 	string exitText = "ESC - Exit";
 	string wellDone = "Correcto!";
@@ -82,11 +82,11 @@ namespace Pregunta3Data
 	string totalAcertedQnty = "Aciertos totales: ";
 
 	Vector2<int> selectThemePos{};
-	Vector2<int> sciencePos{};
-	Vector2<int> phisicsPos{};
-	Vector2<int> gamingPos{};
-	Vector2<int> mechanicsPos{};
-	Vector2<int> mathsPos{};
+	Vector2<int> dragonBallPos{};
+	Vector2<int> narutoPos{};
+	Vector2<int> overwatchPos{};
+	Vector2<int> gameAwardsPos{};
+	Vector2<int> marvelPos{};
 
 	Vector2<int> questionPos{};
 	vector<Vector2<int>> optionsPos{};

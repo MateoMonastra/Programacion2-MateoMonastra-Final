@@ -10,11 +10,11 @@ class QuestionLoader
 {
 private:
 
-	vector<Question> sciencePack;
-	vector<Question> phisicsPack;
-	vector<Question> gamingPack;
-	vector<Question> mechanicsPack;
-	vector<Question> mathsPack;
+	vector<Question> dragonBallPack;
+	vector<Question> narutoPack;
+	vector<Question> overwatchPack;
+	vector<Question> gameAwardsPack;
+	vector<Question> marvelPack;
 
 public:
 
@@ -24,10 +24,10 @@ public:
 	void Init();
 	void PushPack(vector<Question>& emptyPack, Question dataPack[5]);
 	void SavePacks();
-	vector<Question> GetSciencePack();
-	vector<Question> GetPhisicsPack();
-	vector<Question> GetGamingPack();
-	vector<Question> GetMechanicsPack();
-	vector<Question> GetMathsPack();
+	vector<Question> GetDragonBallPack();
+	vector<Question> GetNarutoPack();
+	vector<Question> GetOverwatchPack();
+	vector<Question> GetGameAwardsPack();
+	vector<Question> GetMarvelPack();
 };
 

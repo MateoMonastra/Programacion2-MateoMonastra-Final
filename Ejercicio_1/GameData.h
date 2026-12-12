@@ -72,11 +72,11 @@ namespace Pregunta3Data
 	extern string questionCounter;
 
 	extern string selectTheme;
-	extern string scienceText;
-	extern string phisicsText;
-	extern string gamingText;
-	extern string mechanicsText;
-	extern string mathsText;
+	extern string dragonBallText;
+	extern string narutoText;
+	extern string overwatchText;
+	extern string gameAwardsText;
+	extern string marvelText;
 
 	extern string exitText;
 	extern string wellDone;
@@ -86,11 +86,11 @@ namespace Pregunta3Data
 	extern string totalAcertedQnty;
 
 	extern Vector2<int> selectThemePos;
-	extern Vector2<int> sciencePos;
-	extern Vector2<int> phisicsPos;
-	extern Vector2<int> gamingPos;
-	extern Vector2<int> mechanicsPos;
-	extern Vector2<int> mathsPos;
+	extern Vector2<int> dragonBallPos;
+	extern Vector2<int> narutoPos;
+	extern Vector2<int> overwatchPos;
+	extern Vector2<int> gameAwardsPos;
+	extern Vector2<int> marvelPos;
 
 	extern Vector2<int> questionPos;
 	extern vector<Vector2<int>> optionsPos;
