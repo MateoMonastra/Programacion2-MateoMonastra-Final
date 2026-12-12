@@ -1,3 +1,4 @@
+#include "MainMenu.h"
 #include "ConsoleHandler.h"
 
 using namespace std;
@@ -5,10 +6,9 @@ using namespace std;
 int main()
 {
 	ConsoleHandler consoleData;
+	MainMenu mainMenu(&consoleData);
 
-	consoleData.PrintCenteredText("Programacion II - Examen Final");
-
-	system("pause>nul");
+	mainMenu.RunMenu();
 
 	return 0;
 }
