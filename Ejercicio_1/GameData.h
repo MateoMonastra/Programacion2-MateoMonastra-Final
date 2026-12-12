@@ -103,8 +103,18 @@ namespace Pregunta3Data
 	extern Vector2<int> totalAcertedQntyPos;
 }
 
+struct LanguageOption
+{
+	string name;
+	string code;
+};
+
 namespace DefiniteData
 {
+	extern vector<LanguageOption> languages;
+
+	extern string selectLanguage;
+	extern string exitText;
 	extern string loading;
 	extern string definitionTitle;
 	extern string answerText;

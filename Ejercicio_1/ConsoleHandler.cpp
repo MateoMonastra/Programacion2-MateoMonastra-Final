@@ -22,6 +22,8 @@ void ConsoleHandler::Init()
 {
 	srand(static_cast<unsigned int>(time(NULL)));
 
+	SetConsoleOutputCP(CP_UTF8);
+
 	SetConsoleFont(10, 18);
 	SetConsoleSize(consoleWide, consoleHeight);
 	SetConsoleCenter();
@@ -207,4 +209,49 @@ void ConsoleHandler::WaitForKey()
 	}
 
 	_getch();
+}
+
+string ConsoleHandler::ReadLineUtf8()
+{
+	HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+	DWORD mode = 0;
+
+	if (!GetConsoleMode(input, &mode))
+	{
+		string line;
+		getline(cin, line);
+		return line;
+	}
+
+	FlushConsoleInputBuffer(input);
+
+	wstring wideLine;
+	wchar_t buffer[256];
+	DWORD read = 0;
+
+	while (ReadConsoleW(input, buffer, 256, &read, NULL) && read > 0)
+	{
+		wideLine.append(buffer, read);
+
+		if (wideLine.find(L'\n') != wstring::npos)
+		{
+			break;
+		}
+	}
+
+	while (!wideLine.empty() && (wideLine.back() == L'\n' || wideLine.back() == L'\r'))
+	{
+		wideLine.pop_back();
+	}
+
+	if (wideLine.empty())
+	{
+		return "";
+	}
+
+	int size = WideCharToMultiByte(CP_UTF8, 0, wideLine.c_str(), static_cast<int>(wideLine.size()), NULL, 0, NULL, NULL);
+	string line(size, '\0');
+	WideCharToMultiByte(CP_UTF8, 0, wideLine.c_str(), static_cast<int>(wideLine.size()), &line[0], size, NULL, NULL);
+
+	return line;
 }

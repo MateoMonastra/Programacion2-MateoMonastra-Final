@@ -11,11 +11,13 @@ using namespace utility::conversions;
 
 static const utility::string_t WORD_API_HOST = U("https://random-word-api.herokuapp.com");
 static const utility::string_t DEFINITION_API_HOST = U("https://api.dictionaryapi.dev");
+static const utility::string_t TRANSLATION_API_HOST = U("https://api.mymemory.translated.net");
 
 Definite::Definite(ConsoleHandler* consoleData, int rounds)
 {
 	this->consoleData = consoleData;
 	this->rounds = max(rounds, 1);
+	language = languages[0];
 }
 
 Definite::~Definite()
@@ -24,6 +26,11 @@ Definite::~Definite()
 
 void Definite::StartGame()
 {
+	if (!SelectLanguage())
+	{
+		return;
+	}
+
 	LoadDefinitions();
 
 	ShowLoadingAnimation();
@@ -45,6 +52,41 @@ void Definite::StartGame()
 	GameLoop();
 
 	ShowResults(static_cast<int>(words.size()));
+}
+
+bool Definite::SelectLanguage()
+{
+	consoleData->ClearConsole();
+
+	Vector2<int> center = consoleData->GetConsoleCenterV2();
+
+	consoleData->PrintText(selectLanguage, Vector2<int>(center.x - static_cast<int>(selectLanguage.length()) / 2, 6));
+
+	for (int i = 0; i < static_cast<int>(languages.size()); i++)
+	{
+		consoleData->PrintText(to_string(i + 1) + "- " + languages[i].name, Vector2<int>(center.x - 6, 10 + i * 2));
+	}
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(exitText, Vector2<int>(center.x - 6, 11 + static_cast<int>(languages.size()) * 2));
+
+	while (true)
+	{
+		char input = _getch();
+
+		if (input == 27)
+		{
+			return false;
+		}
+
+		int index = input - '1';
+
+		if (index >= 0 && index < static_cast<int>(languages.size()))
+		{
+			language = languages[index];
+			return true;
+		}
+	}
 }
 
 void Definite::LoadDefinitions()
@@ -85,6 +127,17 @@ void Definite::FetchWordAndDefinition(WordData& wordData)
 			if (definition.empty())
 			{
 				continue;
+			}
+
+			if (language.code != "en")
+			{
+				word = Translate(word);
+				definition = Translate(definition);
+
+				if (word.empty() || definition.empty())
+				{
+					continue;
+				}
 			}
 
 			wordData.word = word;
@@ -178,6 +231,37 @@ string Definite::GetDefinition(const string& word)
 	return "";
 }
 
+string Definite::Translate(const string& text)
+{
+	http_client client(TRANSLATION_API_HOST);
+	uri_builder builder(U("/get"));
+	builder.append_query(U("q"), to_string_t(text));
+	builder.append_query(U("langpair"), U("en|") + to_string_t(language.code));
+
+	http_response response = client.request(methods::GET, builder.to_string()).get();
+
+	if (response.status_code() != status_codes::OK)
+	{
+		return "";
+	}
+
+	json::value body = response.extract_json(true).get();
+
+	if (!body.has_object_field(U("responseData")) || !body.at(U("responseData")).has_string_field(U("translatedText")))
+	{
+		return "";
+	}
+
+	string translated = to_utf8string(body.at(U("responseData")).at(U("translatedText")).as_string());
+
+	if (translated.find("MYMEMORY WARNING") != string::npos)
+	{
+		return "";
+	}
+
+	return translated;
+}
+
 void Definite::ShowLoadingAnimation()
 {
 	const char animation[] = "|/-\\";
@@ -216,7 +300,7 @@ void Definite::ShowDefinition(const WordData& wordData, int number, int total)
 	consoleData->ClearConsole();
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
-	consoleData->PrintText(definitionTitle + to_string(number) + "/" + to_string(total), Vector2<int>(3, 3));
+	consoleData->PrintText(definitionTitle + to_string(number) + "/" + to_string(total) + " - " + language.name, Vector2<int>(3, 3));
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
 	consoleData->PrintWrappedText(wordData.definition, Vector2<int>(3, 6), consoleData->consoleWide - 6);
@@ -233,8 +317,7 @@ void Definite::CheckCorrectAnswer(const string& word)
 	cursor.bVisible = TRUE;
 	SetConsoleCursorInfo(consoleData->hwnd, &cursor);
 
-	string answer;
-	getline(cin, answer);
+	string answer = consoleData->ReadLineUtf8();
 
 	cursor.bVisible = FALSE;
 	SetConsoleCursorInfo(consoleData->hwnd, &cursor);

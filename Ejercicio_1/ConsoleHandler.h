@@ -66,6 +66,7 @@ public:
 	int PrintWrappedText(string text, Vector2<int> position, int maxWidth);
 	void ResetConsoleSize();
 	void WaitForKey();
+	string ReadLineUtf8();
 
 	static const int defaultWide = 80;
 	static const int defaultHeight = 35;

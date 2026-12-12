@@ -30,6 +30,7 @@ private:
 	ConsoleHandler* consoleData;
 	vector<WordData> words;
 	vector<future<void>> loadFutures;
+	LanguageOption language;
 	int rounds;
 	int score = 0;
 
@@ -42,7 +43,9 @@ private:
 	void FetchWordAndDefinition(WordData& wordData);
 	string GetRandomWord();
 	string GetDefinition(const string& word);
+	string Translate(const string& text);
 
+	bool SelectLanguage();
 	void ShowLoadingAnimation();
 	void GameLoop();
 	void ShowDefinition(const WordData& wordData, int number, int total);

@@ -101,6 +101,15 @@ namespace Pregunta3Data
 
 namespace DefiniteData
 {
+	vector<LanguageOption> languages =
+	{
+		{ "English", "en" },
+		{ "Espa\xC3\xB1ol", "es" },
+		{ "Portugu\xC3\xAAs", "pt" },
+	};
+
+	string selectLanguage = "Seleccione el idioma";
+	string exitText = "ESC - Volver";
 	string loading = "Cargando palabras ";
 	string definitionTitle = "Definicion ";
 	string answerText = "Tu respuesta:";
