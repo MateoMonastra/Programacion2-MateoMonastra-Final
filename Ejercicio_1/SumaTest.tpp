@@ -29,8 +29,47 @@ SumaTest<T>::~SumaTest()
 }
 
 template<is_numeric T>
+void SumaTest<T>::AskConfigToPlayer()
+{
+	T minInput;
+	T maxInput;
+
+	consoleData->ClearConsole();
+
+	consoleData->PrintText(values, valuesPos);
+	consoleData->PrintText(values2, values2Pos);
+	consoleData->PrintText(minText, minPos);
+	minInput = CheckValidInput(0, minText, minPos);
+
+	consoleData->PrintText(maxText, maxPos);
+	maxInput = CheckValidInput(static_cast<T>(minRange + minInput), maxText, maxPos);
+
+	config.minVal = minInput;
+	config.maxVal = maxInput;
+
+	consoleData->ClearConsole();
+
+	consoleData->PrintText(roundsQnty, roundsQntyPos);
+	config.totalRounds = GetInteger(minRounds, roundsQnty, roundsQntyPos);
+
+	consoleData->ClearConsole();
+
+	consoleData->PrintText(roundLength, roundLengthPos);
+	config.numbersPerRound = GetInteger(minNumbersPerRound, roundLength, roundLengthPos);
+
+	consoleData->ClearConsole();
+
+	consoleData->PrintText(delayText, delayPos);
+	config.delay = GetFloat(minDelay, delayText, delayPos);
+
+	consoleData->ClearConsole();
+}
+
+template<is_numeric T>
 void SumaTest<T>::Init()
 {
+	AskConfigToPlayer();
+
 	totalWins = 0;
 	PlayGame();
 }
@@ -233,6 +272,59 @@ bool SumaTest<T>::IsNumber(string textInput, T& value)
 	}
 
 	return false;
+}
+
+template<is_numeric T>
+int SumaTest<T>::GetInteger(int min, string text, Vector2<int> position)
+{
+	string textInput;
+	bool validValue = false;
+	int temp = min;
+
+	consoleData->SetCursorAfter(position, text);
+
+	do
+	{
+		getline(cin, textInput);
+
+		istringstream iss(textInput);
+
+		if (iss >> temp && (iss >> ws).eof() && temp >= min)
+		{
+			validValue = true;
+		}
+
+		consoleData->ClearInput(text, position, textInput);
+	} while (!validValue);
+
+	return temp;
+}
+
+template<is_numeric T>
+float SumaTest<T>::GetFloat(float min, string text, Vector2<int> position)
+{
+	string textInput;
+	bool validValue = false;
+	float temp = min;
+
+	consoleData->SetCursorAfter(position, text);
+
+	do
+	{
+		getline(cin, textInput);
+
+		replace(textInput.begin(), textInput.end(), ',', '.');
+		istringstream iss(textInput);
+
+		if (iss >> temp && (iss >> ws).eof() && temp >= min)
+		{
+			validValue = true;
+		}
+
+		consoleData->ClearInput(text, position, textInput);
+	} while (!validValue);
+
+	return temp;
 }
 
 template<is_numeric T>

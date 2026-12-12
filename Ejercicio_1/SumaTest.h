@@ -33,6 +33,11 @@ private:
 	int totalWins;
 	mt19937 generator;
 
+	const float minDelay = 0.5f;
+	const int minNumbersPerRound = 3;
+	const int minRounds = 1;
+	const int minRange = 10;
+
 	void InstanceNewValue();
 	T RandomMagnitude();
 	void PlayGame();
@@ -41,6 +46,8 @@ private:
 
 	T CheckValidInput(T min, string text, Vector2<int> position);
 	bool IsNumber(string textInput, T& value);
+	int GetInteger(int min, string text, Vector2<int> position);
+	float GetFloat(float min, string text, Vector2<int> position);
 	int InMilliseconds(float seconds);
 
 	static T RoundTwoDecimals(T number);
@@ -53,6 +60,7 @@ public:
 
 	static string FormatValue(T value, bool showSign);
 
+	void AskConfigToPlayer();
 	void Init();
 };
 
