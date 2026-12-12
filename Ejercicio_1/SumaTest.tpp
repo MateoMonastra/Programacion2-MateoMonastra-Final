@@ -15,17 +15,75 @@
 using namespace SumaTestData;
 
 template<is_numeric T>
-SumaTest<T>::SumaTest(ConsoleHandler* consoleData)
+SumaTest<T>::SumaTest(ConsoleHandler* consoleData) : SumaTest(consoleData, SumaTestConfig<T>())
+{
+}
+
+template<is_numeric T>
+SumaTest<T>::SumaTest(ConsoleHandler* consoleData, const SumaTestConfig<T>& config)
 {
 	this->consoleData = consoleData;
 	totalWins = 0;
 	result = 0;
 	generator.seed(random_device{}());
+
+	SetConfig(config);
 }
 
 template<is_numeric T>
 SumaTest<T>::~SumaTest()
 {
+}
+
+template<is_numeric T>
+void SumaTest<T>::SetConfig(const SumaTestConfig<T>& newConfig)
+{
+	SetRounds(newConfig.totalRounds);
+	SetNumbersPerRound(newConfig.numbersPerRound);
+	SetRange(newConfig.minVal, newConfig.maxVal);
+	SetDelay(newConfig.delay);
+}
+
+template<is_numeric T>
+void SumaTest<T>::SetRounds(int rounds)
+{
+	config.totalRounds = max(rounds, minRounds);
+}
+
+template<is_numeric T>
+void SumaTest<T>::SetNumbersPerRound(int numbers)
+{
+	config.numbersPerRound = max(numbers, minNumbersPerRound);
+}
+
+template<is_numeric T>
+void SumaTest<T>::SetRange(T min, T max)
+{
+	config.minVal = RoundTwoDecimals(min < 0 ? -min : min);
+	config.maxVal = RoundTwoDecimals(max < 0 ? -max : max);
+
+	if (config.maxVal < config.minVal)
+	{
+		swap(config.minVal, config.maxVal);
+	}
+}
+
+template<is_numeric T>
+void SumaTest<T>::SetDelay(float seconds)
+{
+	config.delay = max(seconds, minDelay);
+}
+
+template<is_numeric T>
+const SumaTestConfig<T>& SumaTest<T>::GetConfig() const
+{
+	return config;
+}
+
+template<is_numeric T>
+int SumaTest<T>::GetTotalWins() const
+{
+	return totalWins;
 }
 
 template<is_numeric T>
@@ -44,23 +102,22 @@ void SumaTest<T>::AskConfigToPlayer()
 	consoleData->PrintText(maxText, maxPos);
 	maxInput = CheckValidInput(static_cast<T>(minRange + minInput), maxText, maxPos);
 
-	config.minVal = minInput;
-	config.maxVal = maxInput;
+	SetRange(minInput, maxInput);
 
 	consoleData->ClearConsole();
 
 	consoleData->PrintText(roundsQnty, roundsQntyPos);
-	config.totalRounds = GetInteger(minRounds, roundsQnty, roundsQntyPos);
+	SetRounds(GetInteger(minRounds, roundsQnty, roundsQntyPos));
 
 	consoleData->ClearConsole();
 
 	consoleData->PrintText(roundLength, roundLengthPos);
-	config.numbersPerRound = GetInteger(minNumbersPerRound, roundLength, roundLengthPos);
+	SetNumbersPerRound(GetInteger(minNumbersPerRound, roundLength, roundLengthPos));
 
 	consoleData->ClearConsole();
 
 	consoleData->PrintText(delayText, delayPos);
-	config.delay = GetFloat(minDelay, delayText, delayPos);
+	SetDelay(GetFloat(minDelay, delayText, delayPos));
 
 	consoleData->ClearConsole();
 }
@@ -69,7 +126,12 @@ template<is_numeric T>
 void SumaTest<T>::Init()
 {
 	AskConfigToPlayer();
+	Play();
+}
 
+template<is_numeric T>
+void SumaTest<T>::Play()
+{
 	totalWins = 0;
 	PlayGame();
 }
@@ -100,7 +162,7 @@ void SumaTest<T>::InstanceNewValue()
 
 	bernoulli_distribution isNegative(0.5);
 
-	if (isNegative(generator))
+	if (isNegative(generator) && result - temp >= 0)
 	{
 		temp = -temp;
 	}
@@ -108,6 +170,7 @@ void SumaTest<T>::InstanceNewValue()
 	result = RoundTwoDecimals(result + temp);
 
 	consoleData->ClearConsole();
+	Sleep(blankTimeMs);
 
 	consoleData->PrintCenteredText(FormatValue(temp, true));
 

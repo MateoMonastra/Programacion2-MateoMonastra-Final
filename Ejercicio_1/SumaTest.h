@@ -37,6 +37,7 @@ private:
 	const int minNumbersPerRound = 3;
 	const int minRounds = 1;
 	const int minRange = 10;
+	const int blankTimeMs = 150;
 
 	void InstanceNewValue();
 	T RandomMagnitude();
@@ -56,12 +57,22 @@ private:
 public:
 
 	SumaTest(ConsoleHandler* consoleData);
+	SumaTest(ConsoleHandler* consoleData, const SumaTestConfig<T>& config);
 	~SumaTest();
+
+	void SetConfig(const SumaTestConfig<T>& newConfig);
+	void SetRounds(int rounds);
+	void SetNumbersPerRound(int numbers);
+	void SetRange(T min, T max);
+	void SetDelay(float seconds);
+	const SumaTestConfig<T>& GetConfig() const;
 
 	static string FormatValue(T value, bool showSign);
 
 	void AskConfigToPlayer();
 	void Init();
+	void Play();
+	int GetTotalWins() const;
 };
 
 #include "SumaTest.tpp"
