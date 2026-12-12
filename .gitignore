@@ -1,32 +1,23 @@
-# Prerequisites
-*.d
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+ipch/
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+# Salidas de compilacion
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww]in32/
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
+*.pdb
+*.ilk
 *.exe
-*.out
-*.app
+*.log
+*.tlog
+
+# Paquetes NuGet (se restauran solos desde packages.config)
+packages/
