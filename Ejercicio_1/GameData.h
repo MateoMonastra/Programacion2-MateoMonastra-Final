@@ -103,3 +103,13 @@ namespace Pregunta3Data
 	extern Vector2<int> totalAcertedQntyPos;
 }
 
+namespace DefiniteData
+{
+	extern string loading;
+	extern string definitionTitle;
+	extern string answerText;
+	extern string correct;
+	extern string incorrect;
+	extern string gameFinished;
+	extern string scoreText;
+}

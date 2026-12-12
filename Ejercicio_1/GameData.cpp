@@ -99,3 +99,13 @@ namespace Pregunta3Data
 	Vector2<int> totalAcertedQntyPos{};
 }
 
+namespace DefiniteData
+{
+	string loading = "Cargando palabras ";
+	string definitionTitle = "Definicion ";
+	string answerText = "Tu respuesta:";
+	string correct = "Correcto!";
+	string incorrect = "Incorrecto! La palabra era:";
+	string gameFinished = "Juego terminado!";
+	string scoreText = "Palabras acertadas: ";
+}

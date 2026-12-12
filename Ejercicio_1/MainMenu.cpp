@@ -7,6 +7,7 @@
 #include "GameData.h"
 #include "LauncherSumaTest.h"
 #include "LauncherPregunta3.h"
+#include "Definite.h"
 
 using namespace std;
 using namespace SumaTestData;
@@ -89,6 +90,8 @@ void MainMenu::GetInput()
 		}
 		case '3':
 		{
+			Definite definite(consoleData, Definite::defaultRounds);
+			definite.StartGame();
 			break;
 		}
 		case 27:

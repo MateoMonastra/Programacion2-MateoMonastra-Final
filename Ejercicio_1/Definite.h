@@ -1,0 +1,55 @@
+#pragma once
+
+#include <iostream>
+#include <vector>
+#include <future>
+#include <string>
+#include <cpprest/http_client.h>
+#include <cpprest/json.h>
+
+#include "ConsoleHandler.h"
+#include "GameData.h"
+
+using namespace std;
+using namespace web;
+using namespace web::http;
+using namespace web::http::client;
+
+struct WordData
+{
+	string word;
+	string definition;
+	bool loaded = false;
+};
+
+class Definite
+{
+private:
+
+	ConsoleHandler* consoleData;
+	vector<WordData> words;
+	vector<future<void>> loadFutures;
+	int rounds;
+	int score = 0;
+
+	static const int maxAttemptsPerWord = 10;
+
+	void LoadDefinitions();
+	void FetchWordAndDefinition(WordData& wordData);
+	string GetRandomWord();
+	string GetDefinition(const string& word);
+
+	void GameLoop();
+	void ShowDefinition(const WordData& wordData, int number, int total);
+	void CheckCorrectAnswer(const string& word);
+	void ShowResults(int total);
+
+public:
+
+	static const int defaultRounds = 5;
+
+	Definite(ConsoleHandler* consoleData, int rounds);
+	~Definite();
+
+	void StartGame();
+};

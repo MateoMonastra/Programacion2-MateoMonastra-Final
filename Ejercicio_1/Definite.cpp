@@ -1,0 +1,252 @@
+#include "Definite.h"
+
+#include <conio.h>
+#include <chrono>
+#include <thread>
+#include <algorithm>
+#include <cctype>
+
+using namespace DefiniteData;
+using namespace utility::conversions;
+
+static const utility::string_t WORD_API_HOST = U("https://random-word-api.herokuapp.com");
+static const utility::string_t DEFINITION_API_HOST = U("https://api.dictionaryapi.dev");
+
+Definite::Definite(ConsoleHandler* consoleData, int rounds)
+{
+	this->consoleData = consoleData;
+	this->rounds = max(rounds, 1);
+}
+
+Definite::~Definite()
+{
+}
+
+void Definite::StartGame()
+{
+	LoadDefinitions();
+
+	consoleData->ClearConsole();
+	consoleData->PrintCenteredText(loading);
+
+	for (auto& future : loadFutures)
+	{
+		future.get();
+	}
+
+	loadFutures.clear();
+
+	words.erase(remove_if(words.begin(), words.end(), [](const WordData& data) { return !data.loaded; }), words.end());
+
+	if (words.empty())
+	{
+		return;
+	}
+
+	GameLoop();
+
+	ShowResults(static_cast<int>(words.size()));
+}
+
+void Definite::LoadDefinitions()
+{
+	words.clear();
+	words.resize(rounds);
+
+	for (int i = 0; i < rounds; i++)
+	{
+		WordData* wordData = &words[i];
+
+		loadFutures.push_back(async(launch::async, [this, wordData]
+			{
+				FetchWordAndDefinition(*wordData);
+			}));
+	}
+}
+
+void Definite::FetchWordAndDefinition(WordData& wordData)
+{
+	for (int attempt = 0; attempt < maxAttemptsPerWord; attempt++)
+	{
+		try
+		{
+			string word = GetRandomWord();
+
+			if (word.empty())
+			{
+				continue;
+			}
+
+			string definition = GetDefinition(word);
+
+			if (definition.empty())
+			{
+				continue;
+			}
+
+			wordData.word = word;
+			wordData.definition = definition;
+			wordData.loaded = true;
+			return;
+		}
+		catch (const exception&)
+		{
+			this_thread::sleep_for(chrono::milliseconds(500));
+		}
+	}
+}
+
+string Definite::GetRandomWord()
+{
+	http_client client(WORD_API_HOST);
+	uri_builder builder(U("/word"));
+
+	http_response response = client.request(methods::GET, builder.to_string()).get();
+
+	if (response.status_code() != status_codes::OK)
+	{
+		return "";
+	}
+
+	json::value body = response.extract_json(true).get();
+
+	if (!body.is_array() || body.as_array().size() == 0 || !body.as_array()[0].is_string())
+	{
+		return "";
+	}
+
+	string word = to_utf8string(body.as_array()[0].as_string());
+
+	bool onlyLetters = !word.empty() && all_of(word.begin(), word.end(), [](unsigned char c) { return isalpha(c) != 0; });
+
+	return onlyLetters ? word : "";
+}
+
+string Definite::GetDefinition(const string& word)
+{
+	http_client client(DEFINITION_API_HOST);
+	uri_builder builder(U("/api/v2/entries/en/"));
+	builder.append_path(to_string_t(word));
+
+	http_response response = client.request(methods::GET, builder.to_string()).get();
+
+	if (response.status_code() == status_codes::NotFound)
+	{
+		return "";
+	}
+
+	if (response.status_code() != status_codes::OK)
+	{
+		return "";
+	}
+
+	json::value body = response.extract_json(true).get();
+
+	if (!body.is_array())
+	{
+		return "";
+	}
+
+	for (auto& entry : body.as_array())
+	{
+		if (!entry.has_array_field(U("meanings")))
+		{
+			continue;
+		}
+
+		for (auto& meaning : entry.at(U("meanings")).as_array())
+		{
+			if (!meaning.has_array_field(U("definitions")))
+			{
+				continue;
+			}
+
+			for (auto& definition : meaning.at(U("definitions")).as_array())
+			{
+				if (definition.has_string_field(U("definition")))
+				{
+					return to_utf8string(definition.at(U("definition")).as_string());
+				}
+			}
+		}
+	}
+
+	return "";
+}
+
+void Definite::GameLoop()
+{
+	int total = static_cast<int>(words.size());
+
+	for (int i = 0; i < total; i++)
+	{
+		ShowDefinition(words[i], i + 1, total);
+		CheckCorrectAnswer(words[i].word);
+	}
+}
+
+void Definite::ShowDefinition(const WordData& wordData, int number, int total)
+{
+	consoleData->ClearConsole();
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(definitionTitle + to_string(number) + "/" + to_string(total), Vector2<int>(3, 3));
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
+	consoleData->PrintWrappedText(wordData.definition, Vector2<int>(3, 6), consoleData->consoleWide - 6);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+	consoleData->PrintText(answerText, Vector2<int>(3, consoleData->consoleHeight - 8));
+	consoleData->SetCursorAfter(Vector2<int>(3, consoleData->consoleHeight - 8), answerText);
+}
+
+void Definite::CheckCorrectAnswer(const string& word)
+{
+	CONSOLE_CURSOR_INFO cursor{};
+	GetConsoleCursorInfo(consoleData->hwnd, &cursor);
+	cursor.bVisible = TRUE;
+	SetConsoleCursorInfo(consoleData->hwnd, &cursor);
+
+	string answer;
+	getline(cin, answer);
+
+	cursor.bVisible = FALSE;
+	SetConsoleCursorInfo(consoleData->hwnd, &cursor);
+
+	consoleData->ClearConsole();
+
+	auto toLower = [](string s)
+		{
+			transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(tolower(c)); });
+			return s;
+		};
+
+	if (!answer.empty() && toLower(answer) == toLower(word))
+	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::green);
+		consoleData->PrintCenteredText(correct);
+		score++;
+	}
+	else
+	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::red);
+		consoleData->PrintCenteredText(incorrect);
+
+		SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+		consoleData->PrintCenteredText(word, 0, 2);
+	}
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+
+	Sleep(2000);
+}
+
+void Definite::ShowResults(int total)
+{
+	consoleData->ClearConsole();
+
+	consoleData->PrintCenteredText(gameFinished);
+	consoleData->PrintCenteredText(scoreText + to_string(score) + " / " + to_string(total), 0, 2);
+
+	Sleep(3000);
+}

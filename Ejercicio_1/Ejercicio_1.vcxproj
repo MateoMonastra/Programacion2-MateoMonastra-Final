@@ -157,6 +157,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="ConsoleHandler.h" />
+    <ClInclude Include="Definite.h" />
     <ClInclude Include="GameData.h" />
     <ClInclude Include="LauncherPregunta3.h" />
     <ClInclude Include="LauncherSumaTest.h" />
@@ -170,6 +171,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConsoleHandler.cpp" />
+    <ClCompile Include="Definite.cpp" />
     <ClCompile Include="GameData.cpp" />
     <ClCompile Include="LauncherPregunta3.cpp" />
     <ClCompile Include="LauncherSumaTest.cpp" />

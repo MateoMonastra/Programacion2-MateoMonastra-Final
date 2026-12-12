@@ -78,6 +78,9 @@
     <ClInclude Include="LauncherPregunta3.h">
       <Filter>Header Files\Pregunta3</Filter>
     </ClInclude>
+    <ClInclude Include="Definite.h">
+      <Filter>Header Files\Definite</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Vector2.tpp">
@@ -115,6 +118,9 @@
     </ClCompile>
     <ClCompile Include="Pregunta3.cpp">
       <Filter>Source Files\Pregunta3</Filter>
+    </ClCompile>
+    <ClCompile Include="Definite.cpp">
+      <Filter>Source Files\Definite</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
