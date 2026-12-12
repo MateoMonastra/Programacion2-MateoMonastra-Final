@@ -24,6 +24,7 @@ private:
 	void ShowQuestion(const Question& question, int number);
 	void ReorderOptions(const Question& question);
 	char GetInput();
+	void ShowTestAnswer();
 	void CheckCorrectAnswer(char input, const Question& question);
 	void ShowResults();
 

@@ -1,5 +1,13 @@
 #include "GameData.h"
 
+namespace TestData
+{
+	// Poner en false para desactivar la tecla de testeo antes de entregar
+	bool enableAnswerKey = true;
+	char answerKey = 'm';
+	string answerKeyHint = "M - Mostrar respuesta (test)";
+}
+
 namespace SumaTestData
 {
 	bool isDecimal = false;
@@ -19,6 +27,7 @@ namespace SumaTestData
 	string wrongAnswer = "Incorrecto, el resultado es: ";
 	string nextRound = "Siguiente ronda >>>>";
 	string totalAcerted = "Aciertos totales: ";
+	string testAnswer = "[TEST] Resultado: ";
 
 	Vector2<int> welcomePos{};
 	Vector2<int> typePos{};
@@ -80,6 +89,7 @@ namespace Pregunta3Data
 	string nextAnswer = "Siguiente pregunta >>>>";
 
 	string totalAcertedQnty = "Aciertos totales: ";
+	string testAnswer = "[TEST] Respuesta: ";
 
 	Vector2<int> selectThemePos{};
 	Vector2<int> dragonBallPos{};
@@ -123,4 +133,5 @@ namespace DefiniteData
 	string connectionError = "No se pudo cargar ninguna palabra. Revise su conexion a Internet.";
 	string partialLoad = "Algunas palabras no se pudieron cargar; se juega con las disponibles.";
 	string pressAnyKey = "Presione una tecla para volver...";
+	string testAnswer = "[TEST] La palabra es: ";
 }

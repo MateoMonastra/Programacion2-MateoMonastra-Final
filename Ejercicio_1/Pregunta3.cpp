@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <string>
 #include <conio.h>
+#include <cctype>
 
 #include "GameData.h"
 
@@ -78,6 +79,11 @@ void Pregunta3::ShowQuestion(const Question& question, int number)
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 	consoleData->PrintText(exitText, exitPos);
+
+	if (TestData::enableAnswerKey)
+	{
+		consoleData->PrintText(TestData::answerKeyHint, Vector2<int>(exitPos.x, exitPos.y + 1));
+	}
 }
 
 void Pregunta3::ReorderOptions(const Question& question)
@@ -97,9 +103,21 @@ char Pregunta3::GetInput()
 	{
 		input = _getch();
 
+		if (TestData::enableAnswerKey && tolower(static_cast<unsigned char>(input)) == TestData::answerKey)
+		{
+			ShowTestAnswer();
+		}
+
 	} while (input != 27 && (input < '1' || input > '0' + static_cast<int>(options.size())));
 
 	return input;
+}
+
+void Pregunta3::ShowTestAnswer()
+{
+	SetConsoleTextAttribute(consoleData->hwnd, Color::green);
+	consoleData->PrintText(Pregunta3Data::testAnswer + to_string(correctOption + 1) + "- " + options[correctOption], Vector2<int>(exitPos.x, exitPos.y - 2));
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 }
 
 void Pregunta3::CheckCorrectAnswer(char input, const Question& question)

@@ -38,6 +38,7 @@ private:
 	const int minRounds = 1;
 	const int minRange = 10;
 	const int blankTimeMs = 150;
+	bool answerKeyActive = false;
 
 	void InstanceNewValue();
 	T RandomMagnitude();

@@ -367,6 +367,11 @@ void Definite::ShowDefinition(const WordData& wordData, int number, int total)
 	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 	consoleData->PrintText(answerHint, Vector2<int>(3, consoleData->consoleHeight - 6));
 
+	if (TestData::enableAnswerKey)
+	{
+		consoleData->PrintText(TestData::answerKeyHint, Vector2<int>(3, consoleData->consoleHeight - 3));
+	}
+
 	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 	consoleData->PrintText(answerText, Vector2<int>(3, consoleData->consoleHeight - 8));
 	consoleData->SetCursorAfter(Vector2<int>(3, consoleData->consoleHeight - 8), answerText);
@@ -380,6 +385,19 @@ void Definite::CheckCorrectAnswer(const string& word)
 	SetConsoleCursorInfo(consoleData->hwnd, &cursor);
 
 	string answer = consoleData->ReadLineUtf8();
+
+	Vector2<int> answerPos(3, consoleData->consoleHeight - 8);
+
+	while (TestData::enableAnswerKey && answer.size() == 1 &&
+		tolower(static_cast<unsigned char>(answer[0])) == TestData::answerKey)
+	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::green);
+		consoleData->PrintText(DefiniteData::testAnswer + word, Vector2<int>(3, consoleData->consoleHeight - 5));
+		SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+
+		consoleData->ClearInput(answerText, answerPos, answer);
+		answer = consoleData->ReadLineUtf8();
+	}
 
 	cursor.bVisible = FALSE;
 	SetConsoleCursorInfo(consoleData->hwnd, &cursor);

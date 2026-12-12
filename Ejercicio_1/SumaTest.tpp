@@ -214,7 +214,14 @@ void SumaTest<T>::GetUserResult()
 
 	consoleData->PrintText(resultInputStr, resultInputPos);
 
+	if (TestData::enableAnswerKey)
+	{
+		consoleData->PrintText(TestData::answerKeyHint, Vector2<int>(2, consoleData->consoleHeight - 3));
+	}
+
+	answerKeyActive = true;
 	userResult = CheckValidInput(numeric_limits<T>::lowest(), resultInputStr, resultInputPos);
+	answerKeyActive = false;
 
 	consoleData->ClearConsole();
 
@@ -301,6 +308,15 @@ T SumaTest<T>::CheckValidInput(T min, string text, Vector2<int> position)
 	do
 	{
 		getline(cin, textInput);
+
+		if (answerKeyActive && TestData::enableAnswerKey && textInput.size() == 1 &&
+			tolower(static_cast<unsigned char>(textInput[0])) == TestData::answerKey)
+		{
+			consoleData->ClearInput(text, position, textInput);
+			consoleData->PrintText(SumaTestData::testAnswer + FormatValue(result, false), Vector2<int>(position.x, position.y + 2));
+			consoleData->SetCursorAfter(position, text);
+			continue;
+		}
 
 		if (IsNumber(textInput, temp) && temp >= min)
 		{

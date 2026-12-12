@@ -7,6 +7,13 @@
 
 using namespace std;
 
+namespace TestData
+{
+	extern bool enableAnswerKey;
+	extern char answerKey;
+	extern string answerKeyHint;
+}
+
 namespace SumaTestData
 {
 	extern bool isDecimal;
@@ -26,6 +33,7 @@ namespace SumaTestData
 	extern string wrongAnswer;
 	extern string nextRound;
 	extern string totalAcerted;
+	extern string testAnswer;
 
 	extern Vector2<int> welcomePos;
 	extern Vector2<int> typePos;
@@ -84,6 +92,7 @@ namespace Pregunta3Data
 	extern string nextAnswer;
 
 	extern string totalAcertedQnty;
+	extern string testAnswer;
 
 	extern Vector2<int> selectThemePos;
 	extern Vector2<int> dragonBallPos;
@@ -128,4 +137,5 @@ namespace DefiniteData
 	extern string connectionError;
 	extern string partialLoad;
 	extern string pressAnyKey;
+	extern string testAnswer;
 }
