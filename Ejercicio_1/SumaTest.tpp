@@ -93,9 +93,15 @@ void SumaTest<T>::AskConfigToPlayer()
 	T maxInput;
 
 	consoleData->ClearConsole();
+	PrintHeader(configTitle + (floating_point<T> ? " (Dificil)" : " (Facil)"));
 
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
 	consoleData->PrintText(values, valuesPos);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 	consoleData->PrintText(values2, values2Pos);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 	consoleData->PrintText(minText, minPos);
 	minInput = CheckValidInput(0, minText, minPos);
 
@@ -104,22 +110,36 @@ void SumaTest<T>::AskConfigToPlayer()
 
 	SetRange(minInput, maxInput);
 
-	consoleData->ClearConsole();
-
-	consoleData->PrintText(roundsQnty, roundsQntyPos);
+	PrintConfigStep(roundsQnty, roundsQntyPos, "1/3");
 	SetRounds(GetInteger(minRounds, roundsQnty, roundsQntyPos));
 
-	consoleData->ClearConsole();
-
-	consoleData->PrintText(roundLength, roundLengthPos);
+	PrintConfigStep(roundLength, roundLengthPos, "2/3");
 	SetNumbersPerRound(GetInteger(minNumbersPerRound, roundLength, roundLengthPos));
 
-	consoleData->ClearConsole();
-
-	consoleData->PrintText(delayText, delayPos);
+	PrintConfigStep(delayText, delayPos, "3/3");
 	SetDelay(GetFloat(minDelay, delayText, delayPos));
 
 	consoleData->ClearConsole();
+}
+
+template<is_numeric T>
+void SumaTest<T>::PrintHeader(const string& text)
+{
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(text, Vector2<int>(2, 2));
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+}
+
+template<is_numeric T>
+void SumaTest<T>::PrintConfigStep(const string& text, Vector2<int> position, const string& hint)
+{
+	consoleData->ClearConsole();
+	PrintHeader(configTitle + " " + hint);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
+	consoleData->PrintText(text, position);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 }
 
 template<is_numeric T>
@@ -170,9 +190,14 @@ void SumaTest<T>::InstanceNewValue()
 	result = RoundTwoDecimals(result + temp);
 
 	consoleData->ClearConsole();
+	PrintHeader(roundText + to_string(currentRound) + "/" + to_string(config.totalRounds) +
+		"   " + numberText + to_string(currentNumber) + "/" + to_string(config.numbersPerRound));
+
 	Sleep(blankTimeMs);
 
+	SetConsoleTextAttribute(consoleData->hwnd, temp < 0 ? Color::red : Color::green);
 	consoleData->PrintCenteredText(FormatValue(temp, true));
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 
 	Sleep(InMilliseconds(config.delay));
 }
@@ -183,9 +208,11 @@ void SumaTest<T>::PlayGame()
 	for (int i = 0; i < config.totalRounds; i++)
 	{
 		result = 0;
+		currentRound = i + 1;
 
 		for (int j = 0; j < config.numbersPerRound; j++)
 		{
+			currentNumber = j + 1;
 			InstanceNewValue();
 		}
 
@@ -199,6 +226,7 @@ void SumaTest<T>::PlayGame()
 		}
 		else
 		{
+			SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 			consoleData->PrintText(nextRound, nextRoundPos);
 			Sleep(1500);
 		}
@@ -209,15 +237,19 @@ template<is_numeric T>
 void SumaTest<T>::GetUserResult()
 {
 	consoleData->ClearConsole();
+	PrintHeader(roundText + to_string(currentRound) + "/" + to_string(config.totalRounds));
 
 	T userResult;
 
-	consoleData->PrintText(resultInputStr, resultInputPos);
-
 	if (TestData::enableAnswerKey)
 	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 		consoleData->PrintText(TestData::answerKeyHint, Vector2<int>(2, consoleData->consoleHeight - 3));
 	}
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
+	consoleData->PrintText(resultInputStr, resultInputPos);
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 
 	answerKeyActive = true;
 	userResult = CheckValidInput(numeric_limits<T>::lowest(), resultInputStr, resultInputPos);
@@ -229,15 +261,21 @@ void SumaTest<T>::GetUserResult()
 	{
 		totalWins++;
 
+		SetConsoleTextAttribute(consoleData->hwnd, Color::green);
 		consoleData->PrintText(wellDone, wellDonePos);
 	}
 	else
 	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::red);
 		consoleData->PrintText(wrongAnswer, wrongAnswerPos);
-		cout << FormatValue(result, false);
+
+		SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+		consoleData->PrintCenteredText(FormatValue(result, false), 0, 2);
 	}
 
-	Sleep(1500);
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+
+	Sleep(2000);
 }
 
 template<is_numeric T>
@@ -245,7 +283,13 @@ void SumaTest<T>::ShowResults()
 {
 	consoleData->ClearConsole();
 
-	consoleData->PrintCenteredText(totalAcerted + to_string(totalWins) + " / " + to_string(config.totalRounds));
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
+	consoleData->PrintCenteredText(gameFinished);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+	consoleData->PrintCenteredText(totalAcerted + to_string(totalWins) + " / " + to_string(config.totalRounds), 0, 2);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 
 	Sleep(3000);
 }
@@ -313,7 +357,9 @@ T SumaTest<T>::CheckValidInput(T min, string text, Vector2<int> position)
 			tolower(static_cast<unsigned char>(textInput[0])) == TestData::answerKey)
 		{
 			consoleData->ClearInput(text, position, textInput);
+			SetConsoleTextAttribute(consoleData->hwnd, Color::green);
 			consoleData->PrintText(SumaTestData::testAnswer + FormatValue(result, false), Vector2<int>(position.x, position.y + 2));
+			SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 			consoleData->SetCursorAfter(position, text);
 			continue;
 		}

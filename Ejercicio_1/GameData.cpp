@@ -28,6 +28,11 @@ namespace SumaTestData
 	string nextRound = "Siguiente ronda >>>>";
 	string totalAcerted = "Aciertos totales: ";
 	string testAnswer = "[TEST] Resultado: ";
+	string configTitle = "SumaTest - Configuracion";
+	string roundText = "Ronda ";
+	string numberText = "Numero ";
+	string gameFinished = "Juego terminado!";
+	string exitText = "ESC - Volver";
 
 	Vector2<int> welcomePos{};
 	Vector2<int> typePos{};

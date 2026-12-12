@@ -67,11 +67,20 @@ void LauncherSumaTest::SetSumaTestDifficulty()
 {
 	consoleData->ClearConsole();
 
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
 	consoleData->PrintText(welcome, welcomePos);
 
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 	consoleData->PrintText(type, typePos);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::green);
 	consoleData->PrintText(integer, integerPos);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::red);
 	consoleData->PrintText(decimal, decimalPos);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(exitText, Vector2<int>(2, consoleData->consoleHeight - 3));
 
 	char input{};
 

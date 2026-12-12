@@ -19,5 +19,5 @@ x86/
 *.log
 *.tlog
 
-# Paquetes NuGet (se restauran solos desde packages.config)
+# Paquetes NuGet 
 packages/

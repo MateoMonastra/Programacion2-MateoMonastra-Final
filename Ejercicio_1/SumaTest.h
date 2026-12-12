@@ -39,12 +39,16 @@ private:
 	const int minRange = 10;
 	const int blankTimeMs = 150;
 	bool answerKeyActive = false;
+	int currentRound = 0;
+	int currentNumber = 0;
 
 	void InstanceNewValue();
 	T RandomMagnitude();
 	void PlayGame();
 	void GetUserResult();
 	void ShowResults();
+	void PrintHeader(const string& text);
+	void PrintConfigStep(const string& text, Vector2<int> position, const string& hint);
 
 	T CheckValidInput(T min, string text, Vector2<int> position);
 	bool IsNumber(string textInput, T& value);

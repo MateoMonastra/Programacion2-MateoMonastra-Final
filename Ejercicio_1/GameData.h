@@ -34,6 +34,11 @@ namespace SumaTestData
 	extern string nextRound;
 	extern string totalAcerted;
 	extern string testAnswer;
+	extern string configTitle;
+	extern string roundText;
+	extern string numberText;
+	extern string gameFinished;
+	extern string exitText;
 
 	extern Vector2<int> welcomePos;
 	extern Vector2<int> typePos;
