@@ -133,17 +133,21 @@
   <ItemGroup>
     <ClInclude Include="ConsoleHandler.h" />
     <ClInclude Include="GameData.h" />
+    <ClInclude Include="LauncherSumaTest.h" />
     <ClInclude Include="MainMenu.h" />
+    <ClInclude Include="SumaTest.h" />
     <ClInclude Include="Vector2.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConsoleHandler.cpp" />
     <ClCompile Include="GameData.cpp" />
+    <ClCompile Include="LauncherSumaTest.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Vector2.tpp" />
+    <None Include="SumaTest.tpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

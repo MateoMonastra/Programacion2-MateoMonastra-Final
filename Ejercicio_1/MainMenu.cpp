@@ -5,8 +5,10 @@
 #include <conio.h>
 
 #include "GameData.h"
+#include "LauncherSumaTest.h"
 
 using namespace std;
+using namespace SumaTestData;
 using namespace MainMenuData;
 
 MainMenu::MainMenu(ConsoleHandler* consoleData)
@@ -74,6 +76,8 @@ void MainMenu::GetInput()
 		{
 		case '1':
 		{
+			LauncherSumaTest sumaTest(consoleData);
+			sumaTest.Init();
 			break;
 		}
 		case '2':
