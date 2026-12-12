@@ -14,6 +14,8 @@ private:
 	ConsoleHandler* consoleData;
 	vector<Question> pack;
 
+	void ShowLoadError(const string& filePath, const string& errorMessage);
+
 public:
 
 	LauncherPregunta3(ConsoleHandler* consoleData);

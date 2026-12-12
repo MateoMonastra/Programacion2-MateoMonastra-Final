@@ -63,6 +63,9 @@ namespace Pregunta3Data
 		{ "Matematicas", "Matematicas" },
 	};
 
+	string loadError = "No se pudieron cargar las preguntas:";
+	string pressAnyKey = "Presione una tecla para volver...";
+
 	string selectTheme = "Seleccione el tema";
 	string scienceText = "1-Ciencia";
 	string phisicsText = "2-Fisica";

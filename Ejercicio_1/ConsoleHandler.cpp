@@ -161,3 +161,13 @@ void ConsoleHandler::ResetConsoleSize()
 		SetConsoleSize(defaultWide, defaultHeight);
 	}
 }
+
+void ConsoleHandler::WaitForKey()
+{
+	while (_kbhit())
+	{
+		_getch();
+	}
+
+	_getch();
+}

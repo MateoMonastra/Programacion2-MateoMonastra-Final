@@ -92,9 +92,11 @@ void LauncherPregunta3::SelectTheme()
 	} while (themeIndex < 0);
 
 	string filePath = SaveManager::GetThemeFilePath(themes[themeIndex].folder);
+	string errorMessage;
 
-	if (!SaveManager::LoadQuestionsPack(pack, filePath))
+	if (!SaveManager::LoadQuestionsPack(pack, filePath, errorMessage))
 	{
+		ShowLoadError(filePath, errorMessage);
 		return;
 	}
 
@@ -102,4 +104,21 @@ void LauncherPregunta3::SelectTheme()
 	pregunta3.PlayGame();
 
 	consoleData->ClearConsole();
+}
+
+void LauncherPregunta3::ShowLoadError(const string& filePath, const string& errorMessage)
+{
+	consoleData->ClearConsole();
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::red);
+	consoleData->PrintText(loadError, Vector2<int>(3, 10));
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+	consoleData->PrintText(errorMessage, Vector2<int>(3, 12));
+	consoleData->PrintText(filePath, Vector2<int>(3, 14));
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(pressAnyKey, Vector2<int>(3, 20));
+
+	consoleData->WaitForKey();
 }

@@ -67,6 +67,8 @@ struct Theme
 namespace Pregunta3Data
 {
 	extern vector<Theme> themes;
+	extern string loadError;
+	extern string pressAnyKey;
 
 	extern string selectTheme;
 	extern string scienceText;

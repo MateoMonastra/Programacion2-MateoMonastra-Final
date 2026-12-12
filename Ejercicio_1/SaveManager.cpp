@@ -1,100 +1,184 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+
 #include "SaveManager.h"
 
 #include <fstream>
 #include <filesystem>
+#include <cstdint>
 
 namespace fs = std::filesystem;
 
 const string SaveManager::questionsFileName = "preguntas.dat";
 
+static const uint32_t maxStringSize = 4096;
+static const uint32_t maxQuestions = 1000;
+
 bool SaveManager::SaveQuestionsPack(const vector<Question>& questionsPack, const string& filePath)
 {
-	fs::path path(filePath);
+	ofstream outputStream;
+	outputStream.exceptions(ofstream::failbit | ofstream::badbit);
 
-	if (path.has_parent_path())
+	try
 	{
-		fs::create_directories(path.parent_path());
+		fs::path path(filePath);
+
+		if (path.has_parent_path())
+		{
+			fs::create_directories(path.parent_path());
+		}
+
+		outputStream.open(filePath, ios::out | ios::binary | ios::trunc);
+
+		auto writeSize = [&](uint32_t size)
+			{
+				outputStream.write(reinterpret_cast<const char*>(&size), sizeof(size));
+			};
+
+		auto writeString = [&](const string& str)
+			{
+				writeSize(static_cast<uint32_t>(str.size()));
+				outputStream.write(str.data(), str.size());
+			};
+
+		writeSize(static_cast<uint32_t>(questionsPack.size()));
+
+		for (const auto& question : questionsPack)
+		{
+			writeString(question.question);
+			writeString(question.correctOption);
+			writeString(question.option1);
+			writeString(question.option2);
+			writeString(question.option3);
+			writeString(question.option4);
+		}
+
+		outputStream.close();
+		return true;
 	}
-
-	ofstream outputStream(filePath, ios::out | ios::binary | ios::trunc);
-
-	if (!outputStream.is_open())
+	catch (const exception& exception)
 	{
-		cerr << "No se pudo crear el archivo " << filePath << endl;
+		cerr << "OUTPUT FILE STREAM ERROR (" << filePath << "): " << exception.what() << endl;
+		return false;
+	}
+}
+
+bool SaveManager::LoadQuestionsPack(vector<Question>& questionsPack, const string& filePath, string& errorMessage)
+{
+	ifstream inputStream;
+	vector<Question> loaded;
+
+	try
+	{
+		if (!fs::exists(filePath))
+		{
+			throw runtime_error("No existe el archivo " + filePath);
+		}
+
+		inputStream.exceptions(ifstream::failbit | ifstream::badbit);
+		inputStream.open(filePath, ios::in | ios::binary);
+
+		auto readSize = [&]()
+			{
+				uint32_t size = 0;
+				inputStream.read(reinterpret_cast<char*>(&size), sizeof(size));
+				return size;
+			};
+
+		auto readString = [&](string& str)
+			{
+				uint32_t size = readSize();
+
+				if (size > maxStringSize)
+				{
+					throw runtime_error("Archivo corrupto (texto demasiado largo)");
+				}
+
+				str.resize(size);
+
+				if (size > 0)
+				{
+					inputStream.read(&str[0], size);
+				}
+			};
+
+		uint32_t questionCount = readSize();
+
+		if (questionCount == 0 || questionCount > maxQuestions)
+		{
+			throw runtime_error("Archivo corrupto (cantidad de preguntas invalida)");
+		}
+
+		for (uint32_t i = 0; i < questionCount; ++i)
+		{
+			Question question;
+			readString(question.question);
+			readString(question.correctOption);
+			readString(question.option1);
+			readString(question.option2);
+			readString(question.option3);
+			readString(question.option4);
+
+			loaded.push_back(question);
+		}
+
+		inputStream.close();
+	}
+	catch (const ios_base::failure&)
+	{
+		errorMessage = "Error de lectura: el archivo esta incompleto o danado.";
+		return false;
+	}
+	catch (const exception& exception)
+	{
+		errorMessage = exception.what();
 		return false;
 	}
 
-	auto writeString = [&](const string& str)
-		{
-			size_t size = str.size();
-			outputStream.write(reinterpret_cast<const char*>(&size), sizeof(size));
-			outputStream.write(str.data(), size);
-		};
-
-	size_t questionCount = questionsPack.size();
-	outputStream.write(reinterpret_cast<const char*>(&questionCount), sizeof(questionCount));
-
-	for (const auto& question : questionsPack)
-	{
-		writeString(question.question);
-		writeString(question.correctOption);
-		writeString(question.option1);
-		writeString(question.option2);
-		writeString(question.option3);
-		writeString(question.option4);
-	}
-
-	outputStream.close();
+	questionsPack = loaded;
 	return true;
 }
 
-bool SaveManager::LoadQuestionsPack(vector<Question>& questionsPack, const string& filePath)
+string SaveManager::FindDataDirectory()
 {
-	ifstream inputStream(filePath, ios::in | ios::binary);
+	vector<fs::path> roots;
+	roots.push_back(fs::current_path());
 
-	if (!inputStream.is_open())
+	char exePath[MAX_PATH] = {};
+
+	if (GetModuleFileNameA(NULL, exePath, MAX_PATH) > 0)
 	{
-		return false;
+		roots.push_back(fs::path(exePath).parent_path());
 	}
 
-	vector<Question> loaded;
-
-	auto readString = [&](string& str)
+	for (fs::path root : roots)
+	{
+		for (int level = 0; level < 5 && !root.empty(); level++)
 		{
-			size_t size = 0;
-			inputStream.read(reinterpret_cast<char*>(&size), sizeof(size));
+			fs::path candidate = root / "Data";
 
-			str.resize(size);
+			std::error_code error;
 
-			if (size > 0)
+			if (fs::is_directory(candidate, error))
 			{
-				inputStream.read(&str[0], size);
+				return candidate.string();
 			}
-		};
 
-	size_t questionCount = 0;
-	inputStream.read(reinterpret_cast<char*>(&questionCount), sizeof(questionCount));
+			if (!root.has_parent_path() || root.parent_path() == root)
+			{
+				break;
+			}
 
-	for (size_t i = 0; i < questionCount; ++i)
-	{
-		Question question;
-		readString(question.question);
-		readString(question.correctOption);
-		readString(question.option1);
-		readString(question.option2);
-		readString(question.option3);
-		readString(question.option4);
-
-		loaded.push_back(question);
+			root = root.parent_path();
+		}
 	}
 
-	inputStream.close();
-
-	questionsPack = loaded;
-	return !questionsPack.empty();
+	return "../Data";
 }
 
 string SaveManager::GetThemeFilePath(const string& themeFolder)
 {
-	return (fs::path("../Data") / themeFolder / questionsFileName).string();
+	return (fs::path(FindDataDirectory()) / themeFolder / questionsFileName).string();
 }

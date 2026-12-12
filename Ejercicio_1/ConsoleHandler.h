@@ -64,6 +64,7 @@ public:
 	void ClearInput(string text, Vector2<int> position, string textInput);
 	void ClearConsole();
 	void ResetConsoleSize();
+	void WaitForKey();
 
 	static const int defaultWide = 80;
 	static const int defaultHeight = 35;
