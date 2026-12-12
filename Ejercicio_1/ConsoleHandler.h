@@ -63,6 +63,7 @@ public:
 	void ClearText(string text);
 	void ClearInput(string text, Vector2<int> position, string textInput);
 	void ClearConsole();
+	int PrintWrappedText(string text, Vector2<int> position, int maxWidth);
 	void ResetConsoleSize();
 	void WaitForKey();
 

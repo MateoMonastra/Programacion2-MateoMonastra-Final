@@ -154,6 +154,43 @@ void ConsoleHandler::ClearConsole()
 	SetConsoleTextAttribute(hwnd, Color::grey);
 }
 
+int ConsoleHandler::PrintWrappedText(string text, Vector2<int> position, int maxWidth)
+{
+	istringstream words(text);
+	string word;
+	string line;
+	int lines = 0;
+
+	auto flush = [&]()
+		{
+			PrintText(line, Vector2<int>(position.x, position.y + lines));
+			line.clear();
+			lines++;
+		};
+
+	while (words >> word)
+	{
+		if (!line.empty() && static_cast<int>(line.length() + 1 + word.length()) > maxWidth)
+		{
+			flush();
+		}
+
+		if (!line.empty())
+		{
+			line += ' ';
+		}
+
+		line += word;
+	}
+
+	if (!line.empty())
+	{
+		flush();
+	}
+
+	return lines;
+}
+
 void ConsoleHandler::ResetConsoleSize()
 {
 	if (consoleWide != defaultWide || consoleHeight != defaultHeight)

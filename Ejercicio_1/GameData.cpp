@@ -65,6 +65,7 @@ namespace Pregunta3Data
 
 	string loadError = "No se pudieron cargar las preguntas:";
 	string pressAnyKey = "Presione una tecla para volver...";
+	string questionCounter = "Pregunta ";
 
 	string selectTheme = "Seleccione el tema";
 	string scienceText = "1-Ciencia";

@@ -114,8 +114,8 @@ void LauncherPregunta3::ShowLoadError(const string& filePath, const string& erro
 	consoleData->PrintText(loadError, Vector2<int>(3, 10));
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
-	consoleData->PrintText(errorMessage, Vector2<int>(3, 12));
-	consoleData->PrintText(filePath, Vector2<int>(3, 14));
+	int lines = consoleData->PrintWrappedText(errorMessage, Vector2<int>(3, 12), consoleData->consoleWide - 6);
+	consoleData->PrintWrappedText(filePath, Vector2<int>(3, 13 + lines), consoleData->consoleWide - 6);
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
 	consoleData->PrintText(pressAnyKey, Vector2<int>(3, 20));

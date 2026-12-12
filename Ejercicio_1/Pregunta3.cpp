@@ -61,14 +61,19 @@ void Pregunta3::ShowQuestion(const Question& question, int number)
 
 	ReorderOptions(question);
 
+	int maxWidth = consoleData->consoleWide - questionPos.x - 2;
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(questionCounter + to_string(number) + "/" + to_string(pack.size()), questionPos);
+
 	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
-	consoleData->PrintText(to_string(number) + ". " + question.question, Vector2<int>(questionPos.x, questionPos.y + 2));
+	consoleData->PrintWrappedText(question.question, Vector2<int>(questionPos.x, questionPos.y + 2), maxWidth);
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 
 	for (int i = 0; i < static_cast<int>(options.size()); i++)
 	{
-		consoleData->PrintText(to_string(i + 1) + "- " + options[i], optionsPos[i]);
+		consoleData->PrintWrappedText(to_string(i + 1) + "- " + options[i], optionsPos[i], consoleData->consoleWide - optionsPos[i].x - 2);
 	}
 
 	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);

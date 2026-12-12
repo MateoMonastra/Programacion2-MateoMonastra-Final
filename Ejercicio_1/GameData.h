@@ -69,6 +69,7 @@ namespace Pregunta3Data
 	extern vector<Theme> themes;
 	extern string loadError;
 	extern string pressAnyKey;
+	extern string questionCounter;
 
 	extern string selectTheme;
 	extern string scienceText;
