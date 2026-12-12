@@ -118,6 +118,7 @@ namespace DefiniteData
 	extern string loading;
 	extern string definitionTitle;
 	extern string answerText;
+	extern string answerHint;
 	extern string correct;
 	extern string incorrect;
 	extern string gameFinished;

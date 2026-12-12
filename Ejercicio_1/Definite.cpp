@@ -4,6 +4,7 @@
 #include <chrono>
 #include <thread>
 #include <algorithm>
+#include <sstream>
 #include <cctype>
 
 using namespace DefiniteData;
@@ -305,6 +306,9 @@ void Definite::ShowDefinition(const WordData& wordData, int number, int total)
 	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
 	consoleData->PrintWrappedText(wordData.definition, Vector2<int>(3, 6), consoleData->consoleWide - 6);
 
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(answerHint, Vector2<int>(3, consoleData->consoleHeight - 6));
+
 	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
 	consoleData->PrintText(answerText, Vector2<int>(3, consoleData->consoleHeight - 8));
 	consoleData->SetCursorAfter(Vector2<int>(3, consoleData->consoleHeight - 8), answerText);
@@ -324,13 +328,7 @@ void Definite::CheckCorrectAnswer(const string& word)
 
 	consoleData->ClearConsole();
 
-	auto toLower = [](string s)
-		{
-			transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(tolower(c)); });
-			return s;
-		};
-
-	if (!answer.empty() && toLower(answer) == toLower(word))
+	if (!Normalize(answer).empty() && Normalize(answer) == Normalize(word))
 	{
 		SetConsoleTextAttribute(consoleData->hwnd, Color::green);
 		consoleData->PrintCenteredText(correct);
@@ -358,4 +356,78 @@ void Definite::ShowResults(int total)
 	consoleData->PrintCenteredText(scoreText + to_string(score) + " / " + to_string(total), 0, 2);
 
 	Sleep(3000);
+}
+
+static string RemoveAccent(unsigned int codePoint)
+{
+	static const char* latin1 =
+		"aaaaaaaceeeeiiiidnooooo ouuuuyts"
+		"aaaaaaaceeeeiiiidnooooo ouuuuyty";
+
+	if (codePoint >= 0xC0 && codePoint <= 0xFF)
+	{
+		char base = latin1[codePoint - 0xC0];
+		return base == ' ' ? "" : string(1, base);
+	}
+
+	return "";
+}
+
+string Definite::Normalize(const string& text)
+{
+	string plain;
+
+	for (size_t i = 0; i < text.size(); i++)
+	{
+		unsigned char c = static_cast<unsigned char>(text[i]);
+
+		if (c < 0x80)
+		{
+			plain += (isalnum(c) ? static_cast<char>(tolower(c)) : ' ');
+		}
+		else if ((c & 0xE0) == 0xC0 && i + 1 < text.size())
+		{
+			unsigned int codePoint = ((c & 0x1F) << 6) | (static_cast<unsigned char>(text[i + 1]) & 0x3F);
+			plain += RemoveAccent(codePoint);
+			i++;
+		}
+	}
+
+	istringstream stream(plain);
+	vector<string> parts;
+	string part;
+
+	while (stream >> part)
+	{
+		parts.push_back(part);
+	}
+
+	static const vector<string> articles =
+	{
+		"the", "a", "an", "to",
+		"el", "la", "los", "las", "un", "una",
+		"le", "les", "l", "une", "des",
+		"il", "lo", "gli", "uno",
+		"o", "os", "as", "um", "uma",
+		"der", "die", "das", "ein", "eine",
+	};
+
+	if (parts.size() > 1 && find(articles.begin(), articles.end(), parts[0]) != articles.end())
+	{
+		parts.erase(parts.begin());
+	}
+
+	string result;
+
+	for (const auto& p : parts)
+	{
+		if (!result.empty())
+		{
+			result += ' ';
+		}
+
+		result += p;
+	}
+
+	return result;
 }

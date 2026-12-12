@@ -60,4 +60,6 @@ public:
 	~Definite();
 
 	void StartGame();
+
+	static string Normalize(const string& text);
 };

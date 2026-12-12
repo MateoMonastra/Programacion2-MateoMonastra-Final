@@ -113,6 +113,7 @@ namespace DefiniteData
 	string loading = "Cargando palabras ";
 	string definitionTitle = "Definicion ";
 	string answerText = "Tu respuesta:";
+	string answerHint = "(mayusculas y tildes no importan)";
 	string correct = "Correcto!";
 	string incorrect = "Incorrecto! La palabra era:";
 	string gameFinished = "Juego terminado!";
