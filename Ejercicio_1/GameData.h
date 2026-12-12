@@ -58,3 +58,23 @@ namespace MainMenuData
 	extern Vector2<int> exitPos;
 }
 
+namespace Pregunta3Data
+{
+	extern string exitText;
+	extern string wellDone;
+	extern string wrongAnswer;
+	extern string nextAnswer;
+
+	extern string totalAcertedQnty;
+
+	extern Vector2<int> questionPos;
+	extern vector<Vector2<int>> optionsPos;
+	extern Vector2<int> exitPos;
+
+	extern Vector2<int> wellDonePos;
+	extern Vector2<int> wrongAnswerPos;
+	extern Vector2<int> nextAnswerPos;
+
+	extern Vector2<int> totalAcertedQntyPos;
+}
+

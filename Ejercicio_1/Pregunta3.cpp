@@ -1,0 +1,123 @@
+#include "Pregunta3.h"
+
+#include <string>
+#include <conio.h>
+
+#include "GameData.h"
+
+using namespace Pregunta3Data;
+
+Pregunta3::Pregunta3(ConsoleHandler* consoleData, const vector<Question>& questionsPack)
+{
+	this->consoleData = consoleData;
+
+	pack = questionsPack;
+
+	totalAcerted = 0;
+	questionsAsked = 0;
+	correctOption = 0;
+}
+
+Pregunta3::~Pregunta3()
+{
+}
+
+void Pregunta3::PlayGame()
+{
+	for (int i = 0; i < static_cast<int>(pack.size()); i++)
+	{
+		ShowQuestion(pack[i], i + 1);
+
+		char input = GetInput();
+
+		if (input == 27)
+		{
+			break;
+		}
+
+		questionsAsked++;
+		CheckCorrectAnswer(input, pack[i]);
+
+		if (i != static_cast<int>(pack.size()) - 1)
+		{
+			consoleData->ClearConsole();
+			consoleData->PrintText(nextAnswer, nextAnswerPos);
+
+			Sleep(1000);
+		}
+	}
+
+	ShowResults();
+}
+
+void Pregunta3::ShowQuestion(const Question& question, int number)
+{
+	consoleData->ClearConsole();
+
+	LoadOptions(question);
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::yellow);
+	consoleData->PrintText(to_string(number) + ". " + question.question, Vector2<int>(questionPos.x, questionPos.y + 2));
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+
+	for (int i = 0; i < static_cast<int>(options.size()); i++)
+	{
+		consoleData->PrintText(to_string(i + 1) + "- " + options[i], optionsPos[i]);
+	}
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+	consoleData->PrintText(exitText, exitPos);
+}
+
+void Pregunta3::LoadOptions(const Question& question)
+{
+	options = { question.correctOption, question.option1, question.option2, question.option3, question.option4 };
+
+	correctOption = 0;
+}
+
+char Pregunta3::GetInput()
+{
+	char input;
+
+	do
+	{
+		input = _getch();
+
+	} while (input != 27 && (input < '1' || input > '0' + static_cast<int>(options.size())));
+
+	return input;
+}
+
+void Pregunta3::CheckCorrectAnswer(char input, const Question& question)
+{
+	consoleData->ClearConsole();
+
+	if (input - '1' == correctOption)
+	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::green);
+		consoleData->PrintText(wellDone, wellDonePos);
+		totalAcerted++;
+	}
+	else
+	{
+		SetConsoleTextAttribute(consoleData->hwnd, Color::red);
+		consoleData->PrintText(wrongAnswer, wrongAnswerPos);
+
+		SetConsoleTextAttribute(consoleData->hwnd, Color::white);
+		consoleData->PrintCenteredText(question.correctOption, 0, 2);
+	}
+
+	SetConsoleTextAttribute(consoleData->hwnd, Color::grey);
+
+	Sleep(2500);
+}
+
+void Pregunta3::ShowResults()
+{
+	consoleData->ClearConsole();
+	consoleData->PrintText(totalAcertedQnty + to_string(totalAcerted) + " / " + to_string(questionsAsked), totalAcertedQntyPos);
+
+	Sleep(3000);
+}
