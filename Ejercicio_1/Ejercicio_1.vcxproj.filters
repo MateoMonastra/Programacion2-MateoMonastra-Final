@@ -63,6 +63,12 @@
     <ClInclude Include="MainMenu.h">
       <Filter>Header Files\MainMenu</Filter>
     </ClInclude>
+    <ClInclude Include="Question.h">
+      <Filter>Header Files\Pregunta3</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveManager.h">
+      <Filter>Header Files\Pregunta3</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Vector2.tpp">
@@ -87,6 +93,9 @@
     </ClCompile>
     <ClCompile Include="MainMenu.cpp">
       <Filter>Source Files\MainMenu</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveManager.cpp">
+      <Filter>Source Files\Pregunta3</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

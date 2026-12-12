@@ -135,6 +135,8 @@
     <ClInclude Include="GameData.h" />
     <ClInclude Include="LauncherSumaTest.h" />
     <ClInclude Include="MainMenu.h" />
+    <ClInclude Include="Question.h" />
+    <ClInclude Include="SaveManager.h" />
     <ClInclude Include="SumaTest.h" />
     <ClInclude Include="Vector2.h" />
   </ItemGroup>
@@ -144,6 +146,7 @@
     <ClCompile Include="LauncherSumaTest.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainMenu.cpp" />
+    <ClCompile Include="SaveManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Vector2.tpp" />
